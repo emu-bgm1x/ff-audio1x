@@ -1,5 +1,5 @@
 diff --git a/src/platform/qt/Window.cpp b/src/platform/qt/Window.cpp
-index 54a69ecf8..1195a74a5 100644
+index 54a69ecf8..f00b027fd 100644
 --- a/src/platform/qt/Window.cpp
 +++ b/src/platform/qt/Window.cpp
 @@ -4,6 +4,7 @@
@@ -67,8 +67,8 @@ index 54a69ecf8..1195a74a5 100644
 +		reloadConfig();
 +	}, this);
 +
-+	// ff-bgm1x: 소리 분류 창 (단축키는 설정 > 단축키에서 직접 지정, 기본 없음)
-+	m_actions.addAction(QString::fromUtf8("소리 분류..."), "ffbgmSoundCatalog", [this]() {
++	// ff-bgm1x: 소리 분류 창 (단축키는 설정 > 단축키에서 직접 지정, 기본 없음). 1x Lab 묶음에서만
++	if (ffSoundLab()) m_actions.addAction(QString::fromUtf8("소리 분류..."), "ffbgmSoundCatalog", [this]() {
 +		FfSoundCatalogDialog::Hooks hooks;
 +		hooks.bgm = [this]() -> BgmReplacer* {
 +			return m_controller ? m_controller->bgmReplacer() : nullptr;

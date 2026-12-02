@@ -529,6 +529,35 @@ index 7a7f060..102e16c 100755
  
      void swapScreensToggle();
      void screenEmphasisToggle();
+diff --git a/src/frontend/qt_sdl/InputConfig/InputConfigDialog.cpp b/src/frontend/qt_sdl/InputConfig/InputConfigDialog.cpp
+index beec277..1a32a8e 100644
+--- a/src/frontend/qt_sdl/InputConfig/InputConfigDialog.cpp
++++ b/src/frontend/qt_sdl/InputConfig/InputConfigDialog.cpp
+@@ -29,6 +29,7 @@
+ #include "InputConfigDialog.h"
+ #include "ui_InputConfigDialog.h"
+ #include "MapButton.h"
++#include "../SoundCatalogDialog.h"  // ff-audio1x: ffSoundLab
+ 
+ 
+ using namespace melonDS;
+@@ -155,6 +156,8 @@ void InputConfigDialog::populatePage(QWidget* page,
+ 
+         group_layout->addWidget(label, i, 0);
+         group_layout->addWidget(btn, i, 1);
++        // ff-audio1x: 소리 분류 단축키는 1x Lab 묶음에서만 보인다
++        if (!ffSoundLab() && QString(labelStr) == "Open sound classification") { label->hide(); btn->hide(); }
+         i++;
+     }
+     group_layout->setRowStretch(labels.size(), 1);
+@@ -173,6 +176,7 @@ void InputConfigDialog::populatePage(QWidget* page,
+ 
+         group_layout->addWidget(label, i, 0);
+         group_layout->addWidget(btn, i, 1);
++        if (!ffSoundLab() && QString(labelStr) == "Open sound classification") { label->hide(); btn->hide(); }
+         i++;
+     }
+     group_layout->setRowStretch(labels.size(), 1);
 diff --git a/src/frontend/qt_sdl/InputConfig/InputConfigDialog.h b/src/frontend/qt_sdl/InputConfig/InputConfigDialog.h
 index 0dd3844..06dbe50 100644
 --- a/src/frontend/qt_sdl/InputConfig/InputConfigDialog.h
@@ -554,7 +583,7 @@ index 0dd3844..06dbe50 100644
      "Toggle slow mo",
      "Toggle FPS limit",
 diff --git a/src/frontend/qt_sdl/Window.cpp b/src/frontend/qt_sdl/Window.cpp
-index 9b3ab95..7529e17 100755
+index 9b3ab95..bfb6f89 100755
 --- a/src/frontend/qt_sdl/Window.cpp
 +++ b/src/frontend/qt_sdl/Window.cpp
 @@ -77,6 +77,8 @@
@@ -566,7 +595,7 @@ index 9b3ab95..7529e17 100755
  #include "ArchiveUtil.h"
  #include "CameraManager.h"
  #include "Window.h"
-@@ -669,6 +671,42 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
+@@ -669,6 +671,45 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
              actAudioSync = menu->addAction("Audio sync");
              actAudioSync->setCheckable(true);
              connect(actAudioSync, &QAction::triggered, this, &MainWindow::onChangeAudioSync);
@@ -597,8 +626,11 @@ index 9b3ab95..7529e17 100755
 +                emuInstance->getLocalConfig().SetBool("MenuSounds1x", checked);
 +                Config::Save();
 +            });
-+            QAction* actSoundCatalog = menu->addAction("Sound classification... (ff-bgm1x)");
-+            connect(actSoundCatalog, &QAction::triggered, this, &MainWindow::onOpenSoundCatalog);
++            if (ffSoundLab())
++            {
++                QAction* actSoundCatalog = menu->addAction("Sound classification... (ff-bgm1x)");
++                connect(actSoundCatalog, &QAction::triggered, this, &MainWindow::onOpenSoundCatalog);
++            }
 +            // 단축키로 바꾼 값도 메뉴를 열 때 반영한다
 +            connect(menu, &QMenu::aboutToShow, this, [this]
 +            {
@@ -609,14 +641,14 @@ index 9b3ab95..7529e17 100755
          }
          {
              QMenu * menu = menubar->addMenu("Help");
-@@ -826,8 +864,17 @@ void MainWindow::saveEnabled(bool enabled)
+@@ -826,8 +867,17 @@ void MainWindow::saveEnabled(bool enabled)
      enabledSaved = true;
  }
  
 +// ff-bgm1x: 소리 분류 창 (메뉴, 단축키)
 +void MainWindow::onOpenSoundCatalog()
 +{
-+    if (emuInstance) SoundCatalogDialog::openDlg(this, emuInstance);
++    if (emuInstance && ffSoundLab()) SoundCatalogDialog::openDlg(this, emuInstance);
 +}
 +
  void MainWindow::closeEvent(QCloseEvent* event)

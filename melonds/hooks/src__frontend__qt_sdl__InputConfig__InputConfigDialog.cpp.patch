@@ -1,0 +1,29 @@
+diff --git a/src/frontend/qt_sdl/InputConfig/InputConfigDialog.cpp b/src/frontend/qt_sdl/InputConfig/InputConfigDialog.cpp
+index beec277..1a32a8e 100644
+--- a/src/frontend/qt_sdl/InputConfig/InputConfigDialog.cpp
++++ b/src/frontend/qt_sdl/InputConfig/InputConfigDialog.cpp
+@@ -29,6 +29,7 @@
+ #include "InputConfigDialog.h"
+ #include "ui_InputConfigDialog.h"
+ #include "MapButton.h"
++#include "../SoundCatalogDialog.h"  // ff-audio1x: ffSoundLab
+ 
+ 
+ using namespace melonDS;
+@@ -155,6 +156,8 @@ void InputConfigDialog::populatePage(QWidget* page,
+ 
+         group_layout->addWidget(label, i, 0);
+         group_layout->addWidget(btn, i, 1);
++        // ff-audio1x: 소리 분류 단축키는 1x Lab 묶음에서만 보인다
++        if (!ffSoundLab() && QString(labelStr) == "Open sound classification") { label->hide(); btn->hide(); }
+         i++;
+     }
+     group_layout->setRowStretch(labels.size(), 1);
+@@ -173,6 +176,7 @@ void InputConfigDialog::populatePage(QWidget* page,
+ 
+         group_layout->addWidget(label, i, 0);
+         group_layout->addWidget(btn, i, 1);
++        if (!ffSoundLab() && QString(labelStr) == "Open sound classification") { label->hide(); btn->hide(); }
+         i++;
+     }
+     group_layout->setRowStretch(labels.size(), 1);

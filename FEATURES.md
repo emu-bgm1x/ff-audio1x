@@ -1,5 +1,8 @@
 # ff-audio1x 기능 정리 (2026.12 전 이름 ff-bgm1x)
 
+> 소리 분류 창은 PC 는 1x Lab 묶음(실행 파일 옆 `ff-audio1x-lab.txt`), 안드로이드는 1x Lab 앱(기본 앱과 따로 설치)에서만
+> 보입니다. 기본판에서도 1배속 소리와 저장된 분류는 그대로 적용됩니다.
+
 *English below.*
 
 ## 목표
@@ -95,6 +98,10 @@
 ---
 
 # ff-audio1x features (English; named ff-bgm1x before December 2026)
+
+> The sound classification window is only in the PC 1x Lab packages (`ff-audio1x-lab.txt` next to the executable)
+> and the Android 1x Lab apps (installed next to the regular apps). Default builds still apply 1x sound
+> and saved classifications.
 
 ## Goal
 

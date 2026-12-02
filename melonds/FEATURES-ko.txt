@@ -20,6 +20,11 @@ melonDS 1.1 수정판 (ff-audio1x, 예전 이름 ff-bgm1x) 2026.12.02 - 배속 �
   Toggle BGM at 1x speed
   Toggle fast forward during cutscenes
 
+[1x Lab 묶음]
+  소리 분류 창은 이름 끝이 -lab 인 묶음(1x Lab)에서만 메뉴·단축키가 보입니다.
+  실행 파일 옆의 ff-audio1x-lab.txt 가 그 표시라, 이 파일을 넣거나 지우면 바뀝니다.
+  기본 묶음에서도 1배속 소리와 이미 저장된 분류 파일은 그대로 적용됩니다.
+
 [소리 분류 창] Config 메뉴 -> Sound classification... (ff-bgm1x)
   게임에서 나오는 소리를 BGM / 연출 / 효과음 등으로 어떻게 다룰지 직접 정하는 창입니다.
   단축키: Config -> Input and hotkeys -> General hotkeys -> "Open sound classification" (기본값 없음, 직접 지정)

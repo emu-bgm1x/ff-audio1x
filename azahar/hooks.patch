@@ -15,7 +15,7 @@ index 7d5af03..80bc3aa 100644
          string(REPLACE "_" "_1" KEY_JNI_ESCAPED ${KEY})
          set(SETTING_KEY_LIST "${SETTING_KEY_LIST}\n\"${KEY}\",")
 diff --git a/src/android/app/build.gradle.kts b/src/android/app/build.gradle.kts
-index 0ca28ba..73e72d8 100644
+index 0ca28ba..e7e9098 100644
 --- a/src/android/app/build.gradle.kts
 +++ b/src/android/app/build.gradle.kts
 @@ -91,6 +91,12 @@ android {
@@ -23,10 +23,10 @@ index 0ca28ba..73e72d8 100644
          buildConfigField("String", "GIT_HASH", "\"${getGitHash()}\"")
          buildConfigField("String", "BRANCH", "\"${getBranch()}\"")
 +
-+        // ff-bgm1x: 소리 분류는 항상 들어간다. -PffbgmLab=true 면 기존 앱과 따로 설치되는 별도 앱
++        // ff-bgm1x: -PffbgmLab=true 면 소리 분류가 들어간 별도 앱 (기존 앱과 따로 설치된다, melonDS·Lemuroid 와 같게)
 +        val ffbgmLab = (project.findProperty("ffbgmLab") as String?) == "true"
 +        if (ffbgmLab) applicationIdSuffix = ".lab"
-+        buildConfigField("boolean", "FF_LAB", "true")
++        buildConfigField("boolean", "FF_LAB", ffbgmLab.toString())
 +        manifestPlaceholders["ffAppLabel"] = if (ffbgmLab) "Azahar 1x Lab" else "@string/app_name"
      }
  
@@ -1872,7 +1872,7 @@ index e3ab7ba..dc5d516 100644
          this->running = running;
          lock.unlock();
 diff --git a/src/citra_qt/citra_qt.cpp b/src/citra_qt/citra_qt.cpp
-index f60a108..c5523ba 100644
+index f60a108..245faec 100644
 --- a/src/citra_qt/citra_qt.cpp
 +++ b/src/citra_qt/citra_qt.cpp
 @@ -44,8 +44,11 @@
@@ -1916,7 +1916,7 @@ index f60a108..c5523ba 100644
      connect_shortcut(QStringLiteral("Increase Speed Limit"), [&] { AdjustSpeedLimit(true); });
      connect_shortcut(QStringLiteral("Decrease Speed Limit"), [&] { AdjustSpeedLimit(false); });
  
-@@ -1220,6 +1245,72 @@ void GMainWindow::ConnectWidgetEvents() {
+@@ -1220,6 +1245,76 @@ void GMainWindow::ConnectWidgetEvents() {
  }
  
  void GMainWindow::ConnectMenuEvents() {
@@ -1971,8 +1971,12 @@ index f60a108..c5523ba 100644
 +        // 소리 분류 창: 게임에서 나온 소리를 모아 BGM·연출·효과음 등을 직접 정한다
 +        QAction* catalog_action = new QAction(tr("소리 분류..."), this);
 +        catalog_action->setObjectName(QStringLiteral("ff_bgm1x_sound_catalog"));
++        catalog_action->setVisible(FfSoundLab());  // ff-audio1x: 1x Lab 묶음에서만
 +        ui->menu_Emulation->addAction(catalog_action);
 +        connect(catalog_action, &QAction::triggered, this, [this] {
++            if (!FfSoundLab()) {
++                return;
++            }
 +            FfSoundCatalogDialog::Hooks hooks;
 +            hooks.is_running = [this] {
 +                return emulation_running && emu_thread && emu_thread->IsRunning() &&
@@ -1989,7 +1993,7 @@ index f60a108..c5523ba 100644
      const auto connect_menu = [&](QAction* action, const auto& event_fn,
                                    QAction::MenuRole role = QAction::NoRole) {
          action->setMenuRole(role);
-@@ -4301,6 +4392,8 @@ void GMainWindow::closeEvent(QCloseEvent* event) {
+@@ -4301,6 +4396,8 @@ void GMainWindow::closeEvent(QCloseEvent* event) {
          return;
      }
  
@@ -2109,6 +2113,40 @@ index 1b0b658..9d5f6c2 100644
 +    QSlider* sfx_volume_slider = nullptr;
 +    QLabel* sfx_volume_indicator = nullptr;
  };
+diff --git a/src/citra_qt/configuration/configure_hotkeys.cpp b/src/citra_qt/configuration/configure_hotkeys.cpp
+index a819963..a5c690e 100644
+--- a/src/citra_qt/configuration/configure_hotkeys.cpp
++++ b/src/citra_qt/configuration/configure_hotkeys.cpp
+@@ -7,6 +7,7 @@
+ #include <QStandardItemModel>
+ #include "citra_qt/configuration/config.h"
+ #include "citra_qt/configuration/configure_hotkeys.h"
++#include "citra_qt/ff_sound_catalog_dialog.h"
+ #include "citra_qt/hotkeys.h"
+ #include "citra_qt/util/sequence_dialog/sequence_dialog.h"
+ #include "ui_configure_hotkeys.h"
+@@ -65,7 +66,11 @@ void ConfigureHotkeys::Populate(const HotkeyRegistry& registry) {
+     for (const auto& group : registry.hotkey_groups) {
+         QStandardItem* parent_item = new QStandardItem(group.first);
+         parent_item->setEditable(false);
++        std::vector<int> ff_hidden;  // ff-audio1x: 소리 분류 단축키는 1x Lab 묶음에서만 보인다
+         for (const auto& hotkey : group.second) {
++            if (!FfSoundLab() && hotkey.first == QStringLiteral("Open Sound Classification")) {
++                ff_hidden.push_back(parent_item->rowCount());
++            }
+             QStandardItem* action = new QStandardItem(hotkey.first);
+             QStandardItem* keyseq =
+                 new QStandardItem(hotkey.second.keyseq.toString(QKeySequence::NativeText));
+@@ -74,6 +79,9 @@ void ConfigureHotkeys::Populate(const HotkeyRegistry& registry) {
+             parent_item->appendRow({action, keyseq});
+         }
+         model->appendRow(parent_item);
++        for (const int row : ff_hidden) {
++            ui->hotkey_list->setRowHidden(row, parent_item->index(), true);
++        }
+     }
+ 
+     ui->hotkey_list->expandAll();
 diff --git a/src/common/settings.cpp b/src/common/settings.cpp
 index f309951..98c080b 100644
 --- a/src/common/settings.cpp

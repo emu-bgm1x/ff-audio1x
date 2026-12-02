@@ -1,4 +1,4 @@
-VisualBoyAdvance-M 2.2.3 수정판 (ff-audio1x, 예전 이름 ff-bgm1x) 2026.11.20 - 배속 중에도 BGM 1배속 유지
+VisualBoyAdvance-M 2.2.3 수정판 (ff-audio1x, 예전 이름 ff-bgm1x) 2026.12.02 - 배속 중에도 BGM 1배속 유지
 
 [실행]
   visualboyadvance-m.exe 를 실행하고 File -> Open 으로 ROM 을 엽니다. (ROM 은 포함되어 있지 않습니다)
@@ -18,6 +18,11 @@ VisualBoyAdvance-M 2.2.3 수정판 (ff-audio1x, 예전 이름 ff-bgm1x) 2026.11.
   SFX volume (1x)                            1배속으로 내는 GBA 효과음의 볼륨 (0~256, 기본값 256 = 원래 크기)
 
   설정은 vbam.ini 의 [Sound] 에 저장됩니다 (FfbgmBgm1x, FfbgmSfx1x, FfbgmFfCutscenes, FfbgmSfxVolume, FfbgmRamSongs).
+
+[1x Lab 묶음]
+  소리 분류 창은 이름 끝이 -lab 인 묶음(1x Lab)에서만 메뉴·단축키가 보입니다.
+  실행 파일 옆의 ff-audio1x-lab.txt 가 그 표시라, 이 파일을 넣거나 지우면 바뀝니다.
+  기본 묶음에서도 1배속 소리와 이미 저장된 분류 파일은 그대로 적용됩니다.
 
 [소리 분류 창] 메뉴 Options -> Audio -> "Sound classification... (ff-bgm1x)"
   단축키는 VBA-M 의 단축키 설정에서 이 메뉴에 직접 지정합니다 (기본 키 없음).
@@ -77,6 +82,6 @@ VisualBoyAdvance-M 2.2.3 수정판 (ff-audio1x, 예전 이름 ff-bgm1x) 2026.11.
   이 프로그램은 VisualBoyAdvance-M 2.2.3 (GNU General Public License v2 또는 그 이후 버전) 을 수정한 것이며, 같은 라이선스로 배포합니다.
   - licenses\VBA-M-GPL-2.0.txt              : VBA-M 라이선스
   - licenses\vcpkg\                         : 정적으로 묶인 라이브러리(wxWidgets, SDL3 등)의 라이선스
-  - source\visualboyadvance-m-2.2.3-ff-bgm1x.tar.gz : 이 프로그램의 소스 (GitHub emu-bgm1x/visualboyadvance-m 의 bgm 브랜치)
+  - source\visualboyadvance-m-2.2.3-ff-audio1x.tar.gz : 이 프로그램의 소스 (GitHub emu-bgm1x/visualboyadvance-m 의 bgm 브랜치)
   - source\porting-kit\                     : 공식 2.2.3 대비 수정 내용 (새 파일 module/, 원본 연결부 hooks.patch, 이식 안내서)
   - source\VBA-M-2.2.3-changes.diff         : 공식 2.2.3 (커밋 48ed03b) 대비 수정 내용

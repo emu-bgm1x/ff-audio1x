@@ -18,6 +18,8 @@
 #include <wx/stattext.h>
 #include <wx/textdlg.h>
 #include <wx/time.h>
+#include <wx/filename.h>
+#include <wx/stdpaths.h>
 #include <wx/timer.h>
 
 #include "wx/ffbgm/sound_catalog.h"
@@ -504,7 +506,18 @@ private:
 
 }  // namespace
 
+bool SoundLab() {
+    static int on = -1;
+    if (on < 0) {
+        wxFileName f(wxStandardPaths::Get().GetExecutablePath());
+        f.SetFullName(wxT("ff-audio1x-lab.txt"));
+        on = f.FileExists() ? 1 : 0;
+    }
+    return on == 1;
+}
+
 void OpenSoundDialog(wxWindow* parent) {
+    if (!SoundLab()) return;
     if (g_current) {
         g_current->Show();
         g_current->Raise();

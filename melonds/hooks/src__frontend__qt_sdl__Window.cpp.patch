@@ -1,5 +1,5 @@
 diff --git a/src/frontend/qt_sdl/Window.cpp b/src/frontend/qt_sdl/Window.cpp
-index 9b3ab95..7529e17 100755
+index 9b3ab95..bfb6f89 100755
 --- a/src/frontend/qt_sdl/Window.cpp
 +++ b/src/frontend/qt_sdl/Window.cpp
 @@ -77,6 +77,8 @@
@@ -11,7 +11,7 @@ index 9b3ab95..7529e17 100755
  #include "ArchiveUtil.h"
  #include "CameraManager.h"
  #include "Window.h"
-@@ -669,6 +671,42 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
+@@ -669,6 +671,45 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
              actAudioSync = menu->addAction("Audio sync");
              actAudioSync->setCheckable(true);
              connect(actAudioSync, &QAction::triggered, this, &MainWindow::onChangeAudioSync);
@@ -42,8 +42,11 @@ index 9b3ab95..7529e17 100755
 +                emuInstance->getLocalConfig().SetBool("MenuSounds1x", checked);
 +                Config::Save();
 +            });
-+            QAction* actSoundCatalog = menu->addAction("Sound classification... (ff-bgm1x)");
-+            connect(actSoundCatalog, &QAction::triggered, this, &MainWindow::onOpenSoundCatalog);
++            if (ffSoundLab())
++            {
++                QAction* actSoundCatalog = menu->addAction("Sound classification... (ff-bgm1x)");
++                connect(actSoundCatalog, &QAction::triggered, this, &MainWindow::onOpenSoundCatalog);
++            }
 +            // 단축키로 바꾼 값도 메뉴를 열 때 반영한다
 +            connect(menu, &QMenu::aboutToShow, this, [this]
 +            {
@@ -54,14 +57,14 @@ index 9b3ab95..7529e17 100755
          }
          {
              QMenu * menu = menubar->addMenu("Help");
-@@ -826,8 +864,17 @@ void MainWindow::saveEnabled(bool enabled)
+@@ -826,8 +867,17 @@ void MainWindow::saveEnabled(bool enabled)
      enabledSaved = true;
  }
  
 +// ff-bgm1x: 소리 분류 창 (메뉴, 단축키)
 +void MainWindow::onOpenSoundCatalog()
 +{
-+    if (emuInstance) SoundCatalogDialog::openDlg(this, emuInstance);
++    if (emuInstance && ffSoundLab()) SoundCatalogDialog::openDlg(this, emuInstance);
 +}
 +
  void MainWindow::closeEvent(QCloseEvent* event)

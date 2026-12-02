@@ -16,28 +16,32 @@
 
 ## 받기
 
-완성된 실행 파일은 [Releases](../../releases/latest) 에 모두 있습니다 (2026.12.02). mGBA·VBA-M·Lemuroid 는 2026.11.20 판 그대로입니다.
+완성된 실행 파일은 [Releases](../../releases/latest) 에 모두 있습니다 (2026.12.02). Lemuroid 는 2026.11.20 판 그대로입니다.
+PC 판은 묶음이 둘입니다. 기본 zip 은 소리 분류 메뉴가 없고, **1x Lab** zip 에서만 소리 분류 창을 씁니다
+(안드로이드의 1x Lab 앱처럼. 실행 파일 옆의 `ff-audio1x-lab.txt` 가 그 표시입니다).
 수정한 소스는 에뮬레이터마다 원본을 포크한 저장소에 있습니다. 브랜치마다 원본 공식 버전 위의 커밋 하나입니다.
 
 ### Windows
 
 | 기기 | 에뮬레이터 | 받기 | 소스 |
 |---|---|---|---|
-| GBA, GB/GBC | mGBA 0.10.5 | [zip](../../releases/download/2026.12.02/ff-audio1x-2026.11.20-mGBA-0.10.5-win64.zip) | [emu-bgm1x/mgba](https://github.com/emu-bgm1x/mgba/tree/bgm) `bgm` |
-| GBA, GB/GBC | VisualBoyAdvance-M 2.2.3 | [zip](../../releases/download/2026.12.02/ff-audio1x-2026.11.20-VBA-M-2.2.3-win64.zip) | [emu-bgm1x/visualboyadvance-m](https://github.com/emu-bgm1x/visualboyadvance-m/tree/bgm) `bgm` |
-| NDS | melonDS 1.1 | [zip](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-melonDS-1.1-win64.zip) | [emu-bgm1x/melonDS](https://github.com/emu-bgm1x/melonDS/tree/bgm) `bgm` |
-| NDS | DeSmuME 0.9.13 | [zip](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-DeSmuME-0.9.13-win64.zip) | [emu-bgm1x/desmume](https://github.com/emu-bgm1x/desmume/tree/bgm) `bgm` |
-| 3DS | Azahar 2127.1 | [zip](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-Azahar-2127.1-win64.zip) | [emu-bgm1x/azahar](https://github.com/emu-bgm1x/azahar/tree/2127.1) `2127.1` |
+| GBA, GB/GBC | mGBA 0.10.5 | [zip](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-mGBA-0.10.5-win64.zip) · [1x Lab](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-mGBA-0.10.5-win64-lab.zip) | [emu-bgm1x/mgba](https://github.com/emu-bgm1x/mgba/tree/bgm) `bgm` |
+| GBA, GB/GBC | VisualBoyAdvance-M 2.2.3 | [zip](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-VBA-M-2.2.3-win64.zip) · [1x Lab](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-VBA-M-2.2.3-win64-lab.zip) | [emu-bgm1x/visualboyadvance-m](https://github.com/emu-bgm1x/visualboyadvance-m/tree/bgm) `bgm` |
+| NDS | melonDS 1.1 | [zip](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-melonDS-1.1-win64.zip) · [1x Lab](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-melonDS-1.1-win64-lab.zip) | [emu-bgm1x/melonDS](https://github.com/emu-bgm1x/melonDS/tree/bgm) `bgm` |
+| NDS | DeSmuME 0.9.13 | [zip](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-DeSmuME-0.9.13-win64.zip) · [1x Lab](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-DeSmuME-0.9.13-win64-lab.zip) | [emu-bgm1x/desmume](https://github.com/emu-bgm1x/desmume/tree/bgm) `bgm` |
+| 3DS | Azahar 2127.1 | [zip](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-Azahar-2127.1-win64.zip) · [1x Lab](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-Azahar-2127.1-win64-lab.zip) | [emu-bgm1x/azahar](https://github.com/emu-bgm1x/azahar/tree/2127.1) `2127.1` |
 | (도구) | 설정·세이브 옮기기 | [exe](../../releases/download/2026.12.02/ff-audio1x-settings-mover.exe) | [tools/settings-mover](tools/settings-mover/README.md) |
 
 ### Android
 
 | 기기 | 앱 | 받기 | 설치 | 소스 |
 |---|---|---|---|---|
-| GBA, GB/GBC | Lemuroid | [64비트 apk](../../releases/download/2026.12.02/ff-audio1x-2026.11.20-Lemuroid-64bit.apk), [32비트 apk](../../releases/download/2026.12.02/ff-audio1x-2026.11.20-Lemuroid-32bit.apk) | 공식 앱과 함께 설치됨 | [Lemuroid](https://github.com/emu-bgm1x/Lemuroid/tree/main), [LibretroDroid](https://github.com/emu-bgm1x/LibretroDroid/tree/main) `main`, [Gambatte](https://github.com/emu-bgm1x/gambatte-libretro/tree/bgm) `bgm`, GBA 코어는 위 mGBA·VBA-M |
-| NDS | melonDS | [apk](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-melonDS-android.apk) | 공식 앱을 지우고 설치 (서명이 다름) | [emu-bgm1x/melonDS-android](https://github.com/emu-bgm1x/melonDS-android/tree/main) `main` (코어: [emu-bgm1x/melonDS](https://github.com/emu-bgm1x/melonDS/tree/android-lib) `android-lib`) |
-| 3DS | Azahar 2127.1 | [apk](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-Azahar-2127.1-android.apk) | 공식 앱과 함께 설치됨 | [emu-bgm1x/azahar](https://github.com/emu-bgm1x/azahar/tree/2127.1) `2127.1` |
+| GBA, GB/GBC | Lemuroid | [64비트 apk](../../releases/download/2026.12.02/ff-audio1x-2026.11.20-Lemuroid-64bit.apk), [32비트 apk](../../releases/download/2026.12.02/ff-audio1x-2026.11.20-Lemuroid-32bit.apk)<br>1x Lab: [64비트](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-Lemuroid-lab-64bit.apk), [32비트](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-Lemuroid-lab-32bit.apk) | 공식 앱과 함께 설치됨 | [Lemuroid](https://github.com/emu-bgm1x/Lemuroid/tree/main), [LibretroDroid](https://github.com/emu-bgm1x/LibretroDroid/tree/main) `main`, [Gambatte](https://github.com/emu-bgm1x/gambatte-libretro/tree/bgm) `bgm`, GBA 코어는 위 mGBA·VBA-M |
+| NDS | melonDS | [apk](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-melonDS-android.apk)<br>[1x Lab apk](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-melonDS-android-lab.apk) | 공식 앱을 지우고 설치 (서명이 다름) | [emu-bgm1x/melonDS-android](https://github.com/emu-bgm1x/melonDS-android/tree/main) `main` (코어: [emu-bgm1x/melonDS](https://github.com/emu-bgm1x/melonDS/tree/android-lib) `android-lib`) |
+| 3DS | Azahar 2127.1 | [apk](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-Azahar-2127.1-android.apk)<br>[1x Lab apk](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-Azahar-2127.1-android-lab.apk) | 공식 앱과 함께 설치됨 | [emu-bgm1x/azahar](https://github.com/emu-bgm1x/azahar/tree/2127.1) `2127.1` |
 
+- 앱은 세 가지입니다: 스킨·배치 편집기만 있는 앱([2026.11.22-skin](../../releases/tag/2026.11.22-skin)),
+  위 표의 기본 앱(스킨 + 1배속 소리), **1x Lab** 앱(스킨 + 1배속 소리 + 소리 분류). 1x Lab 앱은 기본 앱과 따로 설치됩니다.
 - 안드로이드판은 Play 스토어가 아닌 APK 로 배포하므로, 설치할 때 "출처를 알 수 없는 앱" 허용이 필요합니다.
 - Azahar 포크는 2127.1 판이 `2127.1` 브랜치에 있고, `main`·`skin` 은 2126.2 판 그대로입니다.
 - 모바일 앱의 포크에는 브랜치가 두 개 있습니다. `main` 은 통합본(1배속 소리 + 화면·버튼 배치 편집기, 스킨), `skin` 은 배치 편집기·스킨만입니다.
@@ -141,13 +145,18 @@ A tool that copies settings and saves from the official emulators to the ff-audi
 
 ### Downloads
 
-All prebuilt files are in [Releases](../../releases/latest) (2026.12.02; mGBA, VBA-M and Lemuroid are the 2026.11.20 builds). The modified source of each emulator is in a fork of
+All prebuilt files are in [Releases](../../releases/latest) (2026.12.02; Lemuroid is the 2026.11.20 build).
+Each PC emulator has two zips: the default one has no sound classification menu, the **1x Lab** zip has it
+(like the Android 1x Lab apps; `ff-audio1x-lab.txt` next to the executable turns it on). The modified source of each emulator is in a fork of
 the upstream repository; each branch is a single commit on top of the official upstream version.
 The download and source links are the same as in the two tables above ([Windows](#windows), [Android](#android)).
 The Android builds are APKs (not on the Play Store), so installing them requires allowing "unknown sources".
 The GBA/GB (Lemuroid) and 3DS APKs use different package names and install next to the official apps; the NDS (melonDS)
 APK uses the official package name with a different signature, so uninstall the official app first.
 The Azahar 2127.1 build is on the `2127.1` branch of the Azahar fork (`main` and `skin` stay at 2126.2).
+There are three kinds of Android apps: layout editor and skins only ([2026.11.22-skin](../../releases/tag/2026.11.22-skin)),
+the regular apps above (skins + 1x sound), and the **1x Lab** apps (skins + 1x sound + sound classification), which install
+next to the regular apps.
 The forks of the mobile apps have two branches: `main` (integrated: 1x sound plus the screen/button layout editor and skins)
 and `skin` (layout editor and skins only).
 

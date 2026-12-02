@@ -1,5 +1,5 @@
 diff --git a/src/citra_qt/citra_qt.cpp b/src/citra_qt/citra_qt.cpp
-index f60a108..c5523ba 100644
+index f60a108..245faec 100644
 --- a/src/citra_qt/citra_qt.cpp
 +++ b/src/citra_qt/citra_qt.cpp
 @@ -44,8 +44,11 @@
@@ -43,7 +43,7 @@ index f60a108..c5523ba 100644
      connect_shortcut(QStringLiteral("Increase Speed Limit"), [&] { AdjustSpeedLimit(true); });
      connect_shortcut(QStringLiteral("Decrease Speed Limit"), [&] { AdjustSpeedLimit(false); });
  
-@@ -1220,6 +1245,72 @@ void GMainWindow::ConnectWidgetEvents() {
+@@ -1220,6 +1245,76 @@ void GMainWindow::ConnectWidgetEvents() {
  }
  
  void GMainWindow::ConnectMenuEvents() {
@@ -98,8 +98,12 @@ index f60a108..c5523ba 100644
 +        // 소리 분류 창: 게임에서 나온 소리를 모아 BGM·연출·효과음 등을 직접 정한다
 +        QAction* catalog_action = new QAction(tr("소리 분류..."), this);
 +        catalog_action->setObjectName(QStringLiteral("ff_bgm1x_sound_catalog"));
++        catalog_action->setVisible(FfSoundLab());  // ff-audio1x: 1x Lab 묶음에서만
 +        ui->menu_Emulation->addAction(catalog_action);
 +        connect(catalog_action, &QAction::triggered, this, [this] {
++            if (!FfSoundLab()) {
++                return;
++            }
 +            FfSoundCatalogDialog::Hooks hooks;
 +            hooks.is_running = [this] {
 +                return emulation_running && emu_thread && emu_thread->IsRunning() &&
@@ -116,7 +120,7 @@ index f60a108..c5523ba 100644
      const auto connect_menu = [&](QAction* action, const auto& event_fn,
                                    QAction::MenuRole role = QAction::NoRole) {
          action->setMenuRole(role);
-@@ -4301,6 +4392,8 @@ void GMainWindow::closeEvent(QCloseEvent* event) {
+@@ -4301,6 +4396,8 @@ void GMainWindow::closeEvent(QCloseEvent* event) {
          return;
      }
  

@@ -544,8 +544,23 @@ LRESULT CALLBACK wndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 
 } // namespace
 
+bool ffbgm_soundLab()
+{
+    static int on = -1;
+    if (on < 0)
+    {
+        wchar_t path[MAX_PATH * 2] = {};
+        const DWORD n = GetModuleFileNameW(nullptr, path, MAX_PATH * 2);
+        std::wstring p(path, n);
+        p = p.substr(0, p.find_last_of(L"\\/") + 1) + L"ff-audio1x-lab.txt";
+        on = GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES ? 1 : 0;
+    }
+    return on == 1;
+}
+
 void ffbgm_openSoundWindow(void* parentHwnd)
 {
+    if (!ffbgm_soundLab()) return;
     if (g_win)
     {
         ShowWindow(g_win->hwnd, SW_SHOWNORMAL);

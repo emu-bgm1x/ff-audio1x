@@ -1,4 +1,4 @@
-mGBA 0.10.5 수정판 (ff-audio1x, 예전 이름 ff-bgm1x) 2026.11.20 - 배속 중에도 BGM 1배속 유지
+mGBA 0.10.5 수정판 (ff-audio1x, 예전 이름 ff-bgm1x) 2026.12.02 - 배속 중에도 BGM 1배속 유지
 
 [기능]
   - BGM 1배속 유지: 배속 중에도 BGM 을 1배속으로 냅니다. 배속 중에 끄면 원본 BGM 이 바로 나옵니다
@@ -21,6 +21,11 @@ mGBA 0.10.5 수정판 (ff-audio1x, 예전 이름 ff-bgm1x) 2026.11.20 - 배속 �
     (GB/GBC 는 원본 채널의 음높이·길이를 읽음).
   - 공식 mGBA 배포본처럼 mGBA.exe 하나로 실행됩니다 (DLL 폴더 없음).
     portable.ini 가 있어 설정은 실행 파일 옆(config.ini 등)에 저장됩니다.
+
+[1x Lab 묶음]
+  소리 분류 창은 이름 끝이 -lab 인 묶음(1x Lab)에서만 메뉴·단축키가 보입니다.
+  실행 파일 옆의 ff-audio1x-lab.txt 가 그 표시라, 이 파일을 넣거나 지우면 바뀝니다.
+  기본 묶음에서도 1배속 소리와 이미 저장된 분류 파일은 그대로 적용됩니다.
 
 [소리 분류 창] 메뉴 Audio/Video -> "소리 분류..."
   단축키는 Tools -> Settings -> Shortcuts 에서 "소리 분류..." 에 직접 지정합니다 (기본 키 없음).
@@ -78,7 +83,7 @@ mGBA 0.10.5 수정판 (ff-audio1x, 예전 이름 ff-bgm1x) 2026.11.20 - 배속 �
   - licenses\*.txt                 : mGBA 에 포함된 서드파티 구성요소 라이선스
   - licenses\msys2-packages\       : mGBA.exe 에 정적으로 묶인 라이브러리(Qt5, SDL2 등)의 패키지별 라이선스
                                      (PACKAGES.txt 에 패키지 이름, 버전, 라이선스, 홈페이지 목록)
-  - source\mgba-0.10.5-ff-bgm1x.tar.gz : 이 프로그램의 소스 (수정한 mGBA 전체, GitHub emu-bgm1x/mgba 의 bgm 브랜치)
+  - source\mgba-0.10.5-ff-audio1x.tar.gz : 이 프로그램의 소스 (수정한 mGBA 전체, GitHub emu-bgm1x/mgba 의 bgm 브랜치)
   - source\mgba-0.10.5-changes.diff: mGBA 0.10.5 원본 대비 수정 내용
   - source\ffmpeg-9.0.2.tar.xz     : mGBA.exe 에 정적으로 묶은 FFmpeg 원본 소스 (ffmpeg.org 공식 배포본, 수정 없음)
   FFmpeg 는 GPL-3.0-or-later 설정(x264, x265 포함)으로 빌드했습니다. 빌드 설정은 source\build_ffmpeg_static.sh 입니다.
