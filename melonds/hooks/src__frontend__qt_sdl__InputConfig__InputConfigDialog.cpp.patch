@@ -1,12 +1,12 @@
 diff --git a/src/frontend/qt_sdl/InputConfig/InputConfigDialog.cpp b/src/frontend/qt_sdl/InputConfig/InputConfigDialog.cpp
-index beec277..1a32a8e 100644
+index beec277..51d5f0e 100644
 --- a/src/frontend/qt_sdl/InputConfig/InputConfigDialog.cpp
 +++ b/src/frontend/qt_sdl/InputConfig/InputConfigDialog.cpp
 @@ -29,6 +29,7 @@
  #include "InputConfigDialog.h"
  #include "ui_InputConfigDialog.h"
  #include "MapButton.h"
-+#include "../SoundCatalogDialog.h"  // ff-audio1x: ffSoundLab
++#include "../FfSoundLab.h"  // ff-audio1x
  
  
  using namespace melonDS;

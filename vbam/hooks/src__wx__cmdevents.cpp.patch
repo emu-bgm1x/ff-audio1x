@@ -1,13 +1,15 @@
 diff --git a/src/wx/cmdevents.cpp b/src/wx/cmdevents.cpp
-index 4778292..0a5b683 100644
+index 4778292f..ee1e67d7 100644
 --- a/src/wx/cmdevents.cpp
 +++ b/src/wx/cmdevents.cpp
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,6 @@
++#ifdef FFBGM_SOUND_LAB
 +#include "wx/ffbgm/sound_dialog.h"
++#endif
  #include "wx/wxvbam.h"
  
  #include <wx/aboutdlg.h>
-@@ -2479,6 +2480,31 @@ EVT_HANDLER(AGBPrinter, "Enable AGB printer")
+@@ -2479,6 +2482,33 @@ EVT_HANDLER(AGBPrinter, "Enable AGB printer")
      GetMenuOptionConfig("AGBPrinter", config::OptionID::kPrefAgbPrint);
  }
  
@@ -33,7 +35,9 @@ index 4778292..0a5b683 100644
 +
 +EVT_HANDLER(FfbgmSoundCatalog, "Sound classification window (ff-bgm1x)")
 +{
++#ifdef FFBGM_SOUND_LAB
 +    ffbgm::OpenSoundDialog(this);
++#endif
 +}
 +
  EVT_HANDLER_MASK(GBALcdFilter, "Enable LCD filter", CMDEN_GBA)

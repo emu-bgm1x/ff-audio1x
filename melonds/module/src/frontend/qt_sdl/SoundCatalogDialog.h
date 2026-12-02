@@ -8,19 +8,9 @@
 #ifndef SOUNDCATALOGDIALOG_H
 #define SOUNDCATALOGDIALOG_H
 
-#include <QCoreApplication>
 #include <QDialog>
-#include <QFile>
 
 #include "SoundPreview.h"
-
-// 소리 분류는 "1x Lab" 묶음에서만 보인다: 실행 파일 옆에 ff-audio1x-lab.txt 가 있을 때
-// (안드로이드의 1x Lab 앱처럼 필요한 사람만 쓰도록. 없으면 메뉴·단축키를 숨긴다)
-inline bool ffSoundLab()
-{
-    static const bool on = QFile::exists(QCoreApplication::applicationDirPath() + "/ff-audio1x-lab.txt");
-    return on;
-}
 
 class EmuInstance;
 class EmuThread;

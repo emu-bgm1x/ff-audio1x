@@ -1,3 +1,16 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5d20265..3668514 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -118,6 +118,8 @@ foreach(_opt IN LISTS _LIBRETRO_INCOMPATIBLE_OPTIONS)
+ endforeach()
+ 
+ option(ENABLE_SDL2 "Enable using SDL2" ON)
++# ff-audio1x: ON = "1x Lab" build with sound classification (default build has none)
++option(FFBGM_SOUND_LAB "ff-audio1x: build sound classification (1x Lab)" OFF)
+ option(USE_SYSTEM_FAAD "Use the system faad2 lib (instead of the bundled one)" OFF)
+ option(USE_SYSTEM_SDL2 "Use the system SDL2 lib (instead of the bundled one)" OFF)
+ option(USE_SYSTEM_SPIRV_TOOLS "Use the system SPIRV-Tools lib (instead of the bundled one)" OFF)
 diff --git a/CMakeModules/GenerateSettingKeys.cmake b/CMakeModules/GenerateSettingKeys.cmake
 index 7d5af03..80bc3aa 100644
 --- a/CMakeModules/GenerateSettingKeys.cmake
@@ -15,10 +28,10 @@ index 7d5af03..80bc3aa 100644
          string(REPLACE "_" "_1" KEY_JNI_ESCAPED ${KEY})
          set(SETTING_KEY_LIST "${SETTING_KEY_LIST}\n\"${KEY}\",")
 diff --git a/src/android/app/build.gradle.kts b/src/android/app/build.gradle.kts
-index 0ca28ba..e7e9098 100644
+index 0ca28ba..31cca13 100644
 --- a/src/android/app/build.gradle.kts
 +++ b/src/android/app/build.gradle.kts
-@@ -91,6 +91,12 @@ android {
+@@ -91,6 +91,18 @@ android {
          // ^ Has no suffix, unlike VERSION_NAME
          buildConfigField("String", "GIT_HASH", "\"${getGitHash()}\"")
          buildConfigField("String", "BRANCH", "\"${getBranch()}\"")
@@ -28,6 +41,12 @@ index 0ca28ba..e7e9098 100644
 +        if (ffbgmLab) applicationIdSuffix = ".lab"
 +        buildConfigField("boolean", "FF_LAB", ffbgmLab.toString())
 +        manifestPlaceholders["ffAppLabel"] = if (ffbgmLab) "Azahar 1x Lab" else "@string/app_name"
++        // ff-audio1x: 소리 분류 네이티브 코드는 1x Lab 앱에만 넣는다
++        externalNativeBuild {
++            cmake {
++                arguments("-DFFBGM_SOUND_LAB=" + (if (ffbgmLab) "ON" else "OFF"))
++            }
++        }
      }
  
      val keystoreFile = System.getenv("ANDROID_KEYSTORE_FILE")
@@ -1356,10 +1375,10 @@ index 61e9d3c..059876c 100644
      <string name="sound_output_mode">Sound Output Mode</string>
  
 diff --git a/src/audio_core/CMakeLists.txt b/src/audio_core/CMakeLists.txt
-index f5cf72c..f2e9362 100644
+index f5cf72c..f221c20 100644
 --- a/src/audio_core/CMakeLists.txt
 +++ b/src/audio_core/CMakeLists.txt
-@@ -22,6 +22,12 @@ add_library(audio_core STATIC EXCLUDE_FROM_ALL
+@@ -22,6 +22,11 @@ add_library(audio_core STATIC EXCLUDE_FROM_ALL
      hle/shared_memory.h
      hle/source.cpp
      hle/source.h
@@ -1367,11 +1386,23 @@ index f5cf72c..f2e9362 100644
 +    hle/bgm_replacer.h
 +    hle/sfx_mirror.cpp
 +    hle/sfx_mirror.h
-+    hle/sound_catalog.cpp
-+    hle/sound_catalog.h
++    hle/sound_catalog_lite.h
      lle/lle.cpp
      lle/lle.h
      input.h
+@@ -46,6 +51,12 @@ add_library(audio_core STATIC EXCLUDE_FROM_ALL
+     $<$<BOOL:${ENABLE_OPENAL}>:openal_input.cpp openal_input.h openal_sink.cpp openal_sink.h>
+ )
+ 
++# ff-audio1x: 소리 분류는 1x Lab 빌드에만 (정의는 bgm_replacer.h 를 읽는 모든 곳에 같게 PUBLIC)
++if (FFBGM_SOUND_LAB)
++    target_sources(audio_core PRIVATE hle/sound_catalog.cpp hle/sound_catalog.h)
++    target_compile_definitions(audio_core PUBLIC FFBGM_SOUND_LAB)
++endif()
++
+ create_target_directory_groups(audio_core)
+ 
+ target_link_libraries(audio_core PUBLIC citra_common citra_core)
 diff --git a/src/audio_core/dsp_interface.cpp b/src/audio_core/dsp_interface.cpp
 index 394a4f9..c896670 100644
 --- a/src/audio_core/dsp_interface.cpp
@@ -1839,18 +1870,20 @@ index ea58ab6..69e85ea 100755
      StereoFrame16 current_frame;
      StereoFrame16 backup_frame; // TODO(PabloMK7): Check if we actually need this
 diff --git a/src/citra_qt/CMakeLists.txt b/src/citra_qt/CMakeLists.txt
-index 8723f05..5cbee12 100644
+index 8723f05..325016b 100644
 --- a/src/citra_qt/CMakeLists.txt
 +++ b/src/citra_qt/CMakeLists.txt
-@@ -29,6 +29,8 @@ add_library(citra_qt STATIC EXCLUDE_FROM_ALL
-     camera/qt_multimedia_camera.h
-     citra_qt.cpp
-     citra_qt.h
-+    ff_sound_catalog_dialog.cpp
-+    ff_sound_catalog_dialog.h
-     configuration/config.cpp
-     configuration/config.h
-     configuration/configure.ui
+@@ -299,6 +299,10 @@ if(ENABLE_SDL2)
+     target_compile_definitions(citra_qt PRIVATE HAVE_SDL2)
+ endif()
+ 
++if (FFBGM_SOUND_LAB)
++    target_sources(citra_qt PRIVATE ff_sound_catalog_dialog.cpp ff_sound_catalog_dialog.h)
++endif()
++
+ create_target_directory_groups(citra_qt)
+ 
+ target_link_libraries(citra_qt PRIVATE audio_core citra_common citra_core input_common network video_core)
 diff --git a/src/citra_qt/bootmanager.h b/src/citra_qt/bootmanager.h
 index e3ab7ba..dc5d516 100644
 --- a/src/citra_qt/bootmanager.h
@@ -1872,14 +1905,16 @@ index e3ab7ba..dc5d516 100644
          this->running = running;
          lock.unlock();
 diff --git a/src/citra_qt/citra_qt.cpp b/src/citra_qt/citra_qt.cpp
-index f60a108..245faec 100644
+index f60a108..ed4d5ce 100644
 --- a/src/citra_qt/citra_qt.cpp
 +++ b/src/citra_qt/citra_qt.cpp
-@@ -44,8 +44,11 @@
+@@ -44,8 +44,13 @@
  #include "citra_qt/applets/swkbd.h"
  #include "citra_qt/bootmanager.h"
  #include "citra_qt/camera/qt_multimedia_camera.h"
++#ifdef FFBGM_SOUND_LAB
 +#include "citra_qt/ff_sound_catalog_dialog.h"
++#endif
  #include "citra_qt/camera/still_image_camera.h"
  #include "citra_qt/citra_qt.h"
 +#include "audio_core/hle/bgm_replacer.h"
@@ -1887,7 +1922,7 @@ index f60a108..245faec 100644
  #include "citra_qt/compatibility_list.h"
  #include "citra_qt/configuration/config.h"
  #include "citra_qt/configuration/configure_dialog.h"
-@@ -977,6 +980,28 @@ void GMainWindow::InitializeHotkeys() {
+@@ -977,6 +982,28 @@ void GMainWindow::InitializeHotkeys() {
  
      connect_shortcut(QStringLiteral("Disable Turbo"), [&] { GMainWindow::SetTurboEnabled(false); });
  
@@ -1916,7 +1951,7 @@ index f60a108..245faec 100644
      connect_shortcut(QStringLiteral("Increase Speed Limit"), [&] { AdjustSpeedLimit(true); });
      connect_shortcut(QStringLiteral("Decrease Speed Limit"), [&] { AdjustSpeedLimit(false); });
  
-@@ -1220,6 +1245,76 @@ void GMainWindow::ConnectWidgetEvents() {
+@@ -1220,6 +1247,74 @@ void GMainWindow::ConnectWidgetEvents() {
  }
  
  void GMainWindow::ConnectMenuEvents() {
@@ -1968,15 +2003,12 @@ index f60a108..245faec 100644
 +            AudioCore::HLE::BgmReplacer::Instance().SetVoices1x(checked);
 +        });
 +
++#ifdef FFBGM_SOUND_LAB  // ff-audio1x: 소리 분류는 1x Lab 빌드에만
 +        // 소리 분류 창: 게임에서 나온 소리를 모아 BGM·연출·효과음 등을 직접 정한다
 +        QAction* catalog_action = new QAction(tr("소리 분류..."), this);
 +        catalog_action->setObjectName(QStringLiteral("ff_bgm1x_sound_catalog"));
-+        catalog_action->setVisible(FfSoundLab());  // ff-audio1x: 1x Lab 묶음에서만
 +        ui->menu_Emulation->addAction(catalog_action);
 +        connect(catalog_action, &QAction::triggered, this, [this] {
-+            if (!FfSoundLab()) {
-+                return;
-+            }
 +            FfSoundCatalogDialog::Hooks hooks;
 +            hooks.is_running = [this] {
 +                return emulation_running && emu_thread && emu_thread->IsRunning() &&
@@ -1988,16 +2020,19 @@ index f60a108..245faec 100644
 +            };
 +            FfSoundCatalogDialog::Open(this, std::move(hooks));
 +        });
++#endif
 +    }
 +
      const auto connect_menu = [&](QAction* action, const auto& event_fn,
                                    QAction::MenuRole role = QAction::NoRole) {
          action->setMenuRole(role);
-@@ -4301,6 +4396,8 @@ void GMainWindow::closeEvent(QCloseEvent* event) {
+@@ -4301,6 +4396,10 @@ void GMainWindow::closeEvent(QCloseEvent* event) {
          return;
      }
  
++#ifdef FFBGM_SOUND_LAB
 +    FfSoundCatalogDialog::CloseIfOpen();  // ff-bgm1x: 소리 분류 창을 먼저 닫는다
++#endif
 +
      UpdateUISettings();
      game_list->SaveInterfaceLayout();
@@ -2114,30 +2149,24 @@ index 1b0b658..9d5f6c2 100644
 +    QLabel* sfx_volume_indicator = nullptr;
  };
 diff --git a/src/citra_qt/configuration/configure_hotkeys.cpp b/src/citra_qt/configuration/configure_hotkeys.cpp
-index a819963..a5c690e 100644
+index a819963..ef618ef 100644
 --- a/src/citra_qt/configuration/configure_hotkeys.cpp
 +++ b/src/citra_qt/configuration/configure_hotkeys.cpp
-@@ -7,6 +7,7 @@
- #include <QStandardItemModel>
- #include "citra_qt/configuration/config.h"
- #include "citra_qt/configuration/configure_hotkeys.h"
-+#include "citra_qt/ff_sound_catalog_dialog.h"
- #include "citra_qt/hotkeys.h"
- #include "citra_qt/util/sequence_dialog/sequence_dialog.h"
- #include "ui_configure_hotkeys.h"
-@@ -65,7 +66,11 @@ void ConfigureHotkeys::Populate(const HotkeyRegistry& registry) {
+@@ -65,7 +65,13 @@ void ConfigureHotkeys::Populate(const HotkeyRegistry& registry) {
      for (const auto& group : registry.hotkey_groups) {
          QStandardItem* parent_item = new QStandardItem(group.first);
          parent_item->setEditable(false);
-+        std::vector<int> ff_hidden;  // ff-audio1x: 소리 분류 단축키는 1x Lab 묶음에서만 보인다
++        std::vector<int> ff_hidden;  // ff-audio1x: 소리 분류 단축키는 1x Lab 빌드에서만 보인다
          for (const auto& hotkey : group.second) {
-+            if (!FfSoundLab() && hotkey.first == QStringLiteral("Open Sound Classification")) {
++#ifndef FFBGM_SOUND_LAB
++            if (hotkey.first == QStringLiteral("Open Sound Classification")) {
 +                ff_hidden.push_back(parent_item->rowCount());
 +            }
++#endif
              QStandardItem* action = new QStandardItem(hotkey.first);
              QStandardItem* keyseq =
                  new QStandardItem(hotkey.second.keyseq.toString(QKeySequence::NativeText));
-@@ -74,6 +79,9 @@ void ConfigureHotkeys::Populate(const HotkeyRegistry& registry) {
+@@ -74,6 +80,9 @@ void ConfigureHotkeys::Populate(const HotkeyRegistry& registry) {
              parent_item->appendRow({action, keyseq});
          }
          model->appendRow(parent_item);

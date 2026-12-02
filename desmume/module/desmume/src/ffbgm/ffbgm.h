@@ -24,9 +24,10 @@ void ffbgm_setSfxVolume(int volume);        // 0~256
 int ffbgm_sfxVolume();
 
 // 소리 분류 창 (ffbgm_soundwin.cpp)
-// 소리 분류는 "1x Lab" 묶음에서만 보인다: 실행 파일 옆에 ff-audio1x-lab.txt 가 있을 때 (없으면 메뉴·단축키를 숨긴다)
-bool ffbgm_soundLab();
+// 소리 분류는 "1x Lab" 빌드(FFBGM_SOUND_LAB)에만 들어간다. 기본 빌드에는 창·분류 코드가 없다
+#ifdef FFBGM_SOUND_LAB
 void ffbgm_openSoundWindow(void* parentHwnd);  // 열기 (이미 열려 있으면 앞으로)
 void ffbgm_closeSoundWindow();                 // 닫기 (프로그램을 끝낼 때)
+#endif
 
 #endif // FFBGM_H

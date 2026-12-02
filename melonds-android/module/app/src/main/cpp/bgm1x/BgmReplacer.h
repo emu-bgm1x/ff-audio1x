@@ -22,7 +22,11 @@
 
 #include "NitroStrm.h"
 #include "NitroSynth.h"
+#ifdef FFBGM_SOUND_LAB
 #include "SoundCatalog.h"
+#else
+#include "SoundCatalogLite.h"  // 기본 앱: 소리 분류 없음
+#endif
 #include "types.h"
 
 namespace melonDS

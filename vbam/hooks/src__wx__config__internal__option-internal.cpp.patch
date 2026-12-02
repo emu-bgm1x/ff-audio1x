@@ -1,5 +1,5 @@
 diff --git a/src/wx/config/internal/option-internal.cpp b/src/wx/config/internal/option-internal.cpp
-index 8ea3831..0159ff4 100644
+index 8ea38311..0159ff4e 100644
 --- a/src/wx/config/internal/option-internal.cpp
 +++ b/src/wx/config/internal/option-internal.cpp
 @@ -265,6 +265,11 @@ std::array<Option, kNbOptions>& Option::All() {

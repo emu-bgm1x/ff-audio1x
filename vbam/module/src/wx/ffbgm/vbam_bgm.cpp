@@ -21,7 +21,11 @@
 #include "wx/ffbgm/bgm_mirror.h"
 #include "wx/ffbgm/gb_driver_bgm.h"
 #include "wx/ffbgm/rom.h"
+#ifdef FFBGM_SOUND_LAB
 #include "wx/ffbgm/sound_catalog.h"
+#else
+#include "wx/ffbgm/sound_catalog_lite.h"  // ff-audio1x: default build has no sound classification
+#endif
 #include "wx/wxvbam.h"
 
 // gbaSound.cpp
@@ -472,8 +476,12 @@ void OnGbFrame() {
 // ================================================================ 소리 분류 창
 
 SoundCatalog* Catalog() {
+#ifdef FFBGM_SOUND_LAB
     InitCatalog();
     return g_catalog.GameCode().empty() ? nullptr : &g_catalog;
+#else
+    return nullptr;  // ff-audio1x: no sound classification in the default build
+#endif
 }
 
 bool CatalogUsable() {

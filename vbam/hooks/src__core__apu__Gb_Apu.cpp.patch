@@ -1,5 +1,5 @@
 diff --git a/src/core/apu/Gb_Apu.cpp b/src/core/apu/Gb_Apu.cpp
-index 7fbcee5..4ffa3e7 100644
+index 7fbcee53..4ffa3e75 100644
 --- a/src/core/apu/Gb_Apu.cpp
 +++ b/src/core/apu/Gb_Apu.cpp
 @@ -24,8 +24,11 @@ int const power_mask = 0x80;

@@ -1,5 +1,7 @@
 # Gambatte libretro (안드로이드 Lemuroid 의 GB/GBC) 이식 안내서 — ff-audio1x
 
+> 빌드 옵션 `FFBGM_SOUND_LAB` (기본 꺼짐): 켜면 소리 분류(분류 창·분류 파일·롬 소리 목록·미리 듣기)가 들어간 "1x Lab" 판, 끄면 그 코드를 빼고 1배속 코드가 최소 구현(`SoundCatalogLite.h` / `sound_catalog_lite.h`, 항상 자동 판단)을 쓰는 기본판이 된다. 배포는 두 가지를 모두 만든다.
+
 기준: libretro/gambatte-libretro 커밋 **`b752252`** (Lemuroid 1.17.0 에 들어 있는 Gambatte 코어가 보고하는 버전 `v0.5.0-netlink b752252`).
 앱 쪽은 `lemuroid/PORTING-AI.md` 를 보세요.
 

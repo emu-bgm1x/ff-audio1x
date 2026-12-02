@@ -13,9 +13,15 @@
 
 #include <gambatte.h>
 
+#ifdef FFBGM_SOUND_LAB
 #include "catalog_command.h"
+#endif
 #include "gb_driver_bgm.h"
+#ifdef FFBGM_SOUND_LAB
 #include "sound_catalog.h"
+#else
+#include "sound_catalog_lite.h"  // ff-audio1x: 기본 코어에는 소리 분류가 없다
+#endif
 
 #if defined(_WIN32)
 #define FFBGM_EXPORT extern "C" __declspec(dllexport)
@@ -46,6 +52,7 @@ bool s_enabled = true;
 bool s_sfx1x = true;
 SoundCatalog s_catalog;  // 소리 분류 (게임별 파일. 폴더는 앱이 dir 명령으로 알려 준다)
 
+#ifdef FFBGM_SOUND_LAB  // ff-audio1x: 분류 화면은 1x Lab 코어에만
 // 분류 화면의 재생: 게임 사운드 엔진 재생기를 따로 하나 만들어 낸다 (게임이 멈춰 있어도)
 class GbPreview final : public CatalogPreview {
 public:
@@ -117,11 +124,14 @@ private:
 	int m_calls = 0;
 	bool m_playing = false, m_paused = false;
 } s_preview;
+#endif  // FFBGM_SOUND_LAB
 
 }  // namespace
 
 void ffbgm_gb_load(gambatte::GB* gb, const void* rom, size_t size) {
+#ifdef FFBGM_SOUND_LAB
 	s_preview.stop();
+#endif
 	std::lock_guard<std::mutex> lock(s_mutex);
 	s_driver.reset();
 	s_main.gb = gb;
@@ -150,7 +160,9 @@ void ffbgm_gb_load(gambatte::GB* gb, const void* rom, size_t size) {
 }
 
 void ffbgm_gb_unload() {
+#ifdef FFBGM_SOUND_LAB
 	s_preview.stop();
+#endif
 	std::lock_guard<std::mutex> lock(s_mutex);
 	if (s_driver && s_main.gb) {
 		s_driver->releaseMute(s_main);
@@ -200,15 +212,27 @@ FFBGM_EXPORT bool ff_bgm1x_speed_hold(void) {
 
 // 소리 분류 (common/catalog_command.h 의 명령). 돌려주는 글자는 다음 호출 때까지 유효하다
 FFBGM_EXPORT const char* ff_catalog_command(const char* cmd) {
+#ifdef FFBGM_SOUND_LAB
 	static std::string result;
 	std::lock_guard<std::mutex> lock(s_mutex);
 	// 사운드 엔진을 알아본 게임만 (아니면 지난 게임의 목록이 남아 있을 수 있다)
 	SoundCatalog* cat = s_driver ? &s_catalog : nullptr;
 	result = catalogCommand(cat, &s_preview, s_driver != nullptr, cmd ? cmd : "");
 	return result.c_str();
+#else
+	(void) cmd;
+	return "error\tSound classification is only in the 1x Lab app.";
+#endif
 }
 
 // 분류 화면의 재생 소리: stereo 에 frames 개를 더한다. 재생 중이 아니면 0
 FFBGM_EXPORT int ff_preview_render(int16_t* stereo, int frames, int sampleRate) {
+#ifdef FFBGM_SOUND_LAB
 	return s_preview.render(stereo, frames, sampleRate);
+#else
+	(void) stereo;
+	(void) frames;
+	(void) sampleRate;
+	return 0;
+#endif
 }

@@ -12,8 +12,6 @@ class wxWindow;
 
 namespace ffbgm {
 
-// ff-audio1x: 소리 분류는 "1x Lab" 묶음에서만 보인다: 실행 파일 옆에 ff-audio1x-lab.txt 가 있을 때 (없으면 메뉴·단축키를 숨긴다)
-bool SoundLab();
 // 하나만 연다 (이미 열려 있으면 앞으로 가져온다)
 void OpenSoundDialog(wxWindow* parent);
 // 열려 있으면 닫는다 (본 창을 닫을 때)

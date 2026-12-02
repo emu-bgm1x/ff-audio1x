@@ -9,15 +9,7 @@
 #pragma once
 
 #include <functional>
-#include <QCoreApplication>
 #include <QDialog>
-#include <QFile>
-
-// ff-audio1x: 소리 분류는 "1x Lab" 묶음에서만 보인다: 실행 파일 옆에 ff-audio1x-lab.txt 가 있을 때 (없으면 메뉴·단축키를 숨긴다)
-inline bool ffSoundLab() {
-	static const bool on = QFile::exists(QCoreApplication::applicationDirPath() + "/ff-audio1x-lab.txt");
-	return on;
-}
 
 #include "FfSoundPreview.h"
 

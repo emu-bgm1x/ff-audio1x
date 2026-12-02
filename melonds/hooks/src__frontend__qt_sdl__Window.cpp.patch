@@ -1,17 +1,20 @@
 diff --git a/src/frontend/qt_sdl/Window.cpp b/src/frontend/qt_sdl/Window.cpp
-index 9b3ab95..bfb6f89 100755
+index 9b3ab95..aeb8748 100755
 --- a/src/frontend/qt_sdl/Window.cpp
 +++ b/src/frontend/qt_sdl/Window.cpp
-@@ -77,6 +77,8 @@
+@@ -77,6 +77,11 @@
  //#include "main_shaders.h"
  
  #include "EmuInstance.h"
 +#include "BgmReplacer.h"  // ff-bgm1x
++#include "FfSoundLab.h"  // ff-audio1x
++#ifdef FFBGM_SOUND_LAB
 +#include "SoundCatalogDialog.h"  // ff-bgm1x
++#endif
  #include "ArchiveUtil.h"
  #include "CameraManager.h"
  #include "Window.h"
-@@ -669,6 +671,45 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
+@@ -669,6 +674,45 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
              actAudioSync = menu->addAction("Audio sync");
              actAudioSync->setCheckable(true);
              connect(actAudioSync, &QAction::triggered, this, &MainWindow::onChangeAudioSync);
@@ -57,20 +60,24 @@ index 9b3ab95..bfb6f89 100755
          }
          {
              QMenu * menu = menubar->addMenu("Help");
-@@ -826,8 +867,17 @@ void MainWindow::saveEnabled(bool enabled)
+@@ -826,8 +870,21 @@ void MainWindow::saveEnabled(bool enabled)
      enabledSaved = true;
  }
  
 +// ff-bgm1x: 소리 분류 창 (메뉴, 단축키)
 +void MainWindow::onOpenSoundCatalog()
 +{
-+    if (emuInstance && ffSoundLab()) SoundCatalogDialog::openDlg(this, emuInstance);
++#ifdef FFBGM_SOUND_LAB
++    if (emuInstance) SoundCatalogDialog::openDlg(this, emuInstance);
++#endif
 +}
 +
  void MainWindow::closeEvent(QCloseEvent* event)
  {
 +    // ff-bgm1x: 소리 분류 창이 열려 있으면 먼저 닫는다 (에뮬레이터가 정리된 뒤에 닫히면 사라진 것을 건드린다)
++#ifdef FFBGM_SOUND_LAB
 +    SoundCatalogDialog::closeFor(emuInstance);
++#endif
 +
      if (emuInstance)
      {

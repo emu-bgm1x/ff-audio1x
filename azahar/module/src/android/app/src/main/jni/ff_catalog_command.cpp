@@ -1,3 +1,4 @@
+#ifdef FFBGM_SOUND_LAB
 // ff-bgm1x: 소리 분류 문자열 명령 (1x Lab 앱 화면용, 3DS).
 // 명령과 답의 형식은 GBA 판(common/catalog_command.h)과 같다. 다른 점:
 //  - 이름 바꾸기(label)는 없다 (3DS 는 롬의 파일 이름이 소리 이름이다)
@@ -169,3 +170,26 @@ JNIEXPORT jint JNICALL Java_org_citra_citra_1emu_NativeLibrary_previewRender(JNI
 }
 
 } // extern "C"
+
+#else  // FFBGM_SOUND_LAB
+// ff-audio1x: 기본 앱에는 소리 분류가 없다. 자바 쪽 선언과 맞추려고 빈 함수만 둔다 (화면은 FF_LAB 로 숨겨져 있다)
+#include <jni.h>
+
+extern "C" {
+
+JNIEXPORT jstring JNICALL Java_org_citra_citra_1emu_NativeLibrary_catalogCommand(JNIEnv* env,
+                                                                                 [[maybe_unused]] jobject obj,
+                                                                                 [[maybe_unused]] jstring j_cmd) {
+    return env->NewStringUTF("error\tSound classification is only in the 1x Lab app.");
+}
+
+JNIEXPORT jint JNICALL Java_org_citra_citra_1emu_NativeLibrary_previewRender([[maybe_unused]] JNIEnv* env,
+                                                                             [[maybe_unused]] jobject obj,
+                                                                             [[maybe_unused]] jshortArray buffer,
+                                                                             [[maybe_unused]] jint frames,
+                                                                             [[maybe_unused]] jint sample_rate) {
+    return 0;
+}
+
+} // extern "C"
+#endif // FFBGM_SOUND_LAB

@@ -12,7 +12,9 @@
 #include <vector>
 
 #include "../qt/BgmReplacer.h"
+#ifdef FFBGM_SOUND_LAB
 #include "catalog_command.h"
+#endif
 
 namespace {
 
@@ -29,6 +31,7 @@ struct Options {
 	bool ramSongs = false;  // "RAM 곡 읽기"
 } s_opts;
 
+#ifdef FFBGM_SOUND_LAB  // ff-audio1x: 분류 화면은 1x Lab 코어에만
 // 분류 화면의 재생: GBA 는 롬 사본으로 MP2K 재생기, GB/GBC 는 게임 사운드 엔진 재생기 (게임이 멈춰 있어도 낸다)
 class LibretroPreview final : public CatalogPreview {
 public:
@@ -74,6 +77,7 @@ private:
 	bool m_ram = false;
 	std::vector<float> m_buf;
 } s_preview;
+#endif  // FFBGM_SOUND_LAB
 
 void applyOptions() {
 	if (!s_bgm) {
@@ -146,6 +150,7 @@ RETRO_API bool ff_bgm1x_speed_hold(void) {
 
 // ---- 소리 분류 (안드로이드 앱) ----
 
+#ifdef FFBGM_SOUND_LAB
 namespace {
 
 bool LibretroPreview::play(const std::string& key, std::string& error) {
@@ -282,3 +287,22 @@ RETRO_API int ff_preview_render(int16_t* stereo, int frames, int sampleRate) {
 }
 
 }
+
+#else  // FFBGM_SOUND_LAB
+// ff-audio1x: 기본 코어에는 소리 분류가 없다. 앱과 맞추려고 같은 이름의 빈 함수만 둔다
+extern "C" {
+
+RETRO_API const char* ff_catalog_command(const char* cmd) {
+	(void) cmd;
+	return "error\tSound classification is only in the 1x Lab app.";
+}
+
+RETRO_API int ff_preview_render(int16_t* stereo, int frames, int sampleRate) {
+	(void) stereo;
+	(void) frames;
+	(void) sampleRate;
+	return 0;
+}
+
+}
+#endif  // FFBGM_SOUND_LAB

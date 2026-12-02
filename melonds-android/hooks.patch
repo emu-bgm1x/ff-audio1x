@@ -1,8 +1,8 @@
 diff --git a/app/CMakeLists.txt b/app/CMakeLists.txt
-index deee01eb..277b7f3c 100644
+index deee01eb..7b18125d 100644
 --- a/app/CMakeLists.txt
 +++ b/app/CMakeLists.txt
-@@ -62,8 +62,18 @@ add_library(
+@@ -62,8 +62,24 @@ add_library(
          ${ANDROID-CPP}/renderer/FrameQueue.cpp
          ${ANDROID-CPP}/renderer/ScreenshotRenderer.cpp
          ${ANDROID-CPP}/retroachievements/RetroAchievementsManager.cpp
@@ -10,22 +10,28 @@ index deee01eb..277b7f3c 100644
 +        ${ANDROID-CPP}/bgm1x/BgmReplacer.cpp
 +        ${ANDROID-CPP}/bgm1x/NitroSynth.cpp
 +        ${ANDROID-CPP}/bgm1x/NitroStrm.cpp
-+        ${ANDROID-CPP}/bgm1x/SoundCatalog.cpp
-+        ${ANDROID-CPP}/bgm1x/SoundPreview.cpp
-+        ${ANDROID-CPP}/bgm1x/NdsCatalogCommand.cpp
  )
  
 +# ff-bgm1x: 공용 소리 재생(SoundPreview)의 안드로이드 갈래
 +target_compile_definitions(melonDS-android-frontend PRIVATE FFBGM_ANDROID)
++# ff-audio1x: 소리 분류(목록·파일·미리 듣기·분류 화면 명령)는 1x Lab 앱에만 (-PffbgmLab=true)
++option(FFBGM_SOUND_LAB "ff-audio1x: sound classification (1x Lab app)" OFF)
++if (FFBGM_SOUND_LAB)
++    target_sources(melonDS-android-frontend PRIVATE
++            ${ANDROID-CPP}/bgm1x/SoundCatalog.cpp
++            ${ANDROID-CPP}/bgm1x/SoundPreview.cpp
++            ${ANDROID-CPP}/bgm1x/NdsCatalogCommand.cpp)
++    target_compile_definitions(melonDS-android-frontend PRIVATE FFBGM_SOUND_LAB)
++endif()
 +
  target_include_directories(melonDS-android-frontend PUBLIC
          ${ANDROID-CPP}/
          ${CORE-LIB}/src/frontend
 diff --git a/app/build.gradle.kts b/app/build.gradle.kts
-index 1844d756..70a213dd 100644
+index 1844d756..d5284c87 100644
 --- a/app/build.gradle.kts
 +++ b/app/build.gradle.kts
-@@ -38,6 +38,11 @@ android {
+@@ -38,15 +38,23 @@ android {
          ndk {
              abiFilters.addAll(listOf("arm64-v8a", "x86_64"))
          }
@@ -37,7 +43,11 @@ index 1844d756..70a213dd 100644
          externalNativeBuild {
              cmake {
                  cppFlags("-std=c++17 -Wno-write-strings")
-@@ -47,6 +52,7 @@ android {
++                // ff-audio1x: 소리 분류 네이티브 코드는 1x Lab 앱에만 넣는다
++                arguments("-DFFBGM_SOUND_LAB=" + (if (ffbgmLab) "ON" else "OFF"))
+             }
+         }
+     }
      buildFeatures {
          viewBinding = true
          compose = true
@@ -45,7 +55,7 @@ index 1844d756..70a213dd 100644
      }
      buildTypes {
          getByName("release") {
-@@ -147,6 +153,7 @@ dependencies {
+@@ -147,6 +155,7 @@ dependencies {
      implementation(libs.compose.markdown)
      implementation(libs.compose.material)
      implementation(libs.compose.material3)
@@ -300,15 +310,17 @@ index d0596f21..dafd552c 100644
              audioStream->requestPause();
  
 diff --git a/app/src/main/cpp/MelonInstance.cpp b/app/src/main/cpp/MelonInstance.cpp
-index 3781ead2..e80192d0 100644
+index 3781ead2..fba7ab3e 100644
 --- a/app/src/main/cpp/MelonInstance.cpp
 +++ b/app/src/main/cpp/MelonInstance.cpp
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,6 @@
++#ifdef FFBGM_SOUND_LAB
 +#include "bgm1x/NdsCatalogCommand.h"
++#endif
  #include <ctime>
  #include <chrono>
  #include <EGL/egl.h>
-@@ -78,10 +79,18 @@ MelonInstance::MelonInstance(int instanceId, std::shared_ptr<EmulatorConfigurati
+@@ -78,10 +81,20 @@ MelonInstance::MelonInstance(int instanceId, std::shared_ptr<EmulatorConfigurati
      nds->Reset();
      setBatteryLevels();
      setDateTime();
@@ -322,12 +334,14 @@ index 3781ead2..e80192d0 100644
  {
 +    nds->SoundFifoHook = nullptr;
 +    nds->CartReadHook = nullptr;
++#ifdef FFBGM_SOUND_LAB
 +    soundPreview.stop();
++#endif
 +    bgmReplacer.reset();
      frameQueue.clear();
      net->UnregisterInstance(instanceId);
      delete nds;
-@@ -357,6 +366,7 @@ u32 MelonInstance::runFrame()
+@@ -357,6 +370,7 @@ u32 MelonInstance::runFrame()
      }
  
      u32 nLines = nds->RunFrame();
@@ -335,7 +349,7 @@ index 3781ead2..e80192d0 100644
      retroAchievementsManager->FrameUpdate();
  
      if (!isRendererAccelerated)
-@@ -532,6 +542,46 @@ void MelonInstance::updateConfiguration(std::shared_ptr<EmulatorConfiguration> n
+@@ -532,6 +546,56 @@ void MelonInstance::updateConfiguration(std::shared_ptr<EmulatorConfiguration> n
  
      currentConfiguration = newConfiguration;
      isRenderConfigurationDirty = true;
@@ -361,13 +375,23 @@ index 3781ead2..e80192d0 100644
 +
 +std::string MelonInstance::catalogCommand(const std::string& cmd)
 +{
++#ifdef FFBGM_SOUND_LAB
 +    const bool usable = nds && nds->NDSCartSlot.GetCart() != nullptr;
 +    return ndsCatalogCommand(bgmReplacer ? &bgmReplacer->catalog() : nullptr, &soundPreview, usable, cmd);
++#else
++    (void)cmd;
++    return "error\tSound classification is only in the 1x Lab app.";
++#endif
 +}
 +
 +int MelonInstance::previewRender(s16* stereo, int frames, int sampleRate)
 +{
++#ifdef FFBGM_SOUND_LAB
 +    return soundPreview.render(stereo, frames, sampleRate);
++#else
++    (void)stereo; (void)frames; (void)sampleRate;
++    return 0;
++#endif
 +}
 +
 +void MelonInstance::mixBgm(s16* buffer, int frames, int volume)
@@ -382,7 +406,7 @@ index 3781ead2..e80192d0 100644
  }
  
  void MelonInstance::requestNdsSaveWrite(const u8* saveData, u32 saveLength, u32 writeOffset, u32 writeLength)
-@@ -569,6 +619,7 @@ bool MelonInstance::loadState(Savestate* state)
+@@ -569,6 +633,7 @@ bool MelonInstance::loadState(Savestate* state)
      {
          setBatteryLevels();
          setDateTime();
@@ -391,15 +415,17 @@ index 3781ead2..e80192d0 100644
      }
      else
 diff --git a/app/src/main/cpp/MelonInstance.h b/app/src/main/cpp/MelonInstance.h
-index cfbf3dc2..ed62d4e0 100644
+index cfbf3dc2..10a1dfd0 100644
 --- a/app/src/main/cpp/MelonInstance.h
 +++ b/app/src/main/cpp/MelonInstance.h
-@@ -14,13 +14,15 @@
+@@ -14,13 +14,17 @@
  #include "renderer/ScreenshotRenderer.h"
  #include "retroachievements/RetroAchievementsManager.h"
  #include "net/Net.h"
 +#include "bgm1x/BgmReplacer.h"
++#ifdef FFBGM_SOUND_LAB
 +#include "bgm1x/SoundPreview.h"
++#endif
  
  using namespace melonDS;
  
@@ -411,7 +437,7 @@ index cfbf3dc2..ed62d4e0 100644
  {
  
  public:
-@@ -73,7 +75,20 @@ public:
+@@ -73,7 +77,20 @@ public:
      std::string getRichPresenceStatus();
      std::vector<RetroAchievements::RARuntimeAchievement> getRuntimeAchievements();
  
@@ -432,13 +458,15 @@ index cfbf3dc2..ed62d4e0 100644
      void updateRenderer();
      void setBatteryLevels();
      void setDateTime();
-@@ -100,6 +115,10 @@ private:
+@@ -100,6 +117,12 @@ private:
      Renderer currentRenderer;
      bool isRenderConfigurationDirty;
      int frame;
 +
 +    std::unique_ptr<BgmReplacer> bgmReplacer;
++#ifdef FFBGM_SOUND_LAB
 +    SoundPreview soundPreview;
++#endif
 +    std::atomic<int> bgmOutputRate {48000};
  };
  

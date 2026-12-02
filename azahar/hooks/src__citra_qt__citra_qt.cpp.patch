@@ -1,12 +1,14 @@
 diff --git a/src/citra_qt/citra_qt.cpp b/src/citra_qt/citra_qt.cpp
-index f60a108..245faec 100644
+index f60a108..ed4d5ce 100644
 --- a/src/citra_qt/citra_qt.cpp
 +++ b/src/citra_qt/citra_qt.cpp
-@@ -44,8 +44,11 @@
+@@ -44,8 +44,13 @@
  #include "citra_qt/applets/swkbd.h"
  #include "citra_qt/bootmanager.h"
  #include "citra_qt/camera/qt_multimedia_camera.h"
++#ifdef FFBGM_SOUND_LAB
 +#include "citra_qt/ff_sound_catalog_dialog.h"
++#endif
  #include "citra_qt/camera/still_image_camera.h"
  #include "citra_qt/citra_qt.h"
 +#include "audio_core/hle/bgm_replacer.h"
@@ -14,7 +16,7 @@ index f60a108..245faec 100644
  #include "citra_qt/compatibility_list.h"
  #include "citra_qt/configuration/config.h"
  #include "citra_qt/configuration/configure_dialog.h"
-@@ -977,6 +980,28 @@ void GMainWindow::InitializeHotkeys() {
+@@ -977,6 +982,28 @@ void GMainWindow::InitializeHotkeys() {
  
      connect_shortcut(QStringLiteral("Disable Turbo"), [&] { GMainWindow::SetTurboEnabled(false); });
  
@@ -43,7 +45,7 @@ index f60a108..245faec 100644
      connect_shortcut(QStringLiteral("Increase Speed Limit"), [&] { AdjustSpeedLimit(true); });
      connect_shortcut(QStringLiteral("Decrease Speed Limit"), [&] { AdjustSpeedLimit(false); });
  
-@@ -1220,6 +1245,76 @@ void GMainWindow::ConnectWidgetEvents() {
+@@ -1220,6 +1247,74 @@ void GMainWindow::ConnectWidgetEvents() {
  }
  
  void GMainWindow::ConnectMenuEvents() {
@@ -95,15 +97,12 @@ index f60a108..245faec 100644
 +            AudioCore::HLE::BgmReplacer::Instance().SetVoices1x(checked);
 +        });
 +
++#ifdef FFBGM_SOUND_LAB  // ff-audio1x: 소리 분류는 1x Lab 빌드에만
 +        // 소리 분류 창: 게임에서 나온 소리를 모아 BGM·연출·효과음 등을 직접 정한다
 +        QAction* catalog_action = new QAction(tr("소리 분류..."), this);
 +        catalog_action->setObjectName(QStringLiteral("ff_bgm1x_sound_catalog"));
-+        catalog_action->setVisible(FfSoundLab());  // ff-audio1x: 1x Lab 묶음에서만
 +        ui->menu_Emulation->addAction(catalog_action);
 +        connect(catalog_action, &QAction::triggered, this, [this] {
-+            if (!FfSoundLab()) {
-+                return;
-+            }
 +            FfSoundCatalogDialog::Hooks hooks;
 +            hooks.is_running = [this] {
 +                return emulation_running && emu_thread && emu_thread->IsRunning() &&
@@ -115,16 +114,19 @@ index f60a108..245faec 100644
 +            };
 +            FfSoundCatalogDialog::Open(this, std::move(hooks));
 +        });
++#endif
 +    }
 +
      const auto connect_menu = [&](QAction* action, const auto& event_fn,
                                    QAction::MenuRole role = QAction::NoRole) {
          action->setMenuRole(role);
-@@ -4301,6 +4396,8 @@ void GMainWindow::closeEvent(QCloseEvent* event) {
+@@ -4301,6 +4396,10 @@ void GMainWindow::closeEvent(QCloseEvent* event) {
          return;
      }
  
++#ifdef FFBGM_SOUND_LAB
 +    FfSoundCatalogDialog::CloseIfOpen();  // ff-bgm1x: 소리 분류 창을 먼저 닫는다
++#endif
 +
      UpdateUISettings();
      game_list->SaveInterfaceLayout();

@@ -245,22 +245,41 @@ index 380197e..a18c62c 100644
    <tabstop>rbMicNone</tabstop>
    <tabstop>rbMicExternal</tabstop>
 diff --git a/src/frontend/qt_sdl/CMakeLists.txt b/src/frontend/qt_sdl/CMakeLists.txt
-index db2d413..c7b9c72 100644
+index db2d413..4f9f687 100644
 --- a/src/frontend/qt_sdl/CMakeLists.txt
 +++ b/src/frontend/qt_sdl/CMakeLists.txt
-@@ -9,6 +9,12 @@ set(SOURCES_QT_SDL
+@@ -2,6 +2,9 @@ include(CMakeDependentOption)
+ 
+ include(FixInterfaceIncludes)
+ 
++# ff-audio1x: ON = "1x Lab" build with the sound classification window (default build has none)
++option(FFBGM_SOUND_LAB "ff-audio1x: build the sound classification window (1x Lab)" OFF)
++
+ set(SOURCES_QT_SDL
+     main.cpp
+     main_shaders.h
+@@ -9,6 +12,9 @@ set(SOURCES_QT_SDL
      Window.cpp
      EmuInstance.cpp
      EmuInstanceAudio.cpp
 +    BgmReplacer.cpp
 +    NitroSynth.cpp
 +    NitroStrm.cpp
-+    SoundCatalog.cpp
-+    SoundPreview.cpp
-+    SoundCatalogDialog.cpp
      EmuInstanceInput.cpp
      EmuThread.cpp
      CheatImportDialog.cpp
+@@ -60,6 +66,11 @@ set(SOURCES_QT_SDL
+     LANDialog.cpp
+     NetplayDialog.cpp
+ )
++if (FFBGM_SOUND_LAB)
++    list(APPEND SOURCES_QT_SDL SoundCatalog.cpp SoundPreview.cpp SoundCatalogDialog.cpp)
++    add_compile_definitions(FFBGM_SOUND_LAB)
++endif()
++
+ 
+ option(USE_QT6 "Use Qt 6 instead of Qt 5" ON)
+ 
 diff --git a/src/frontend/qt_sdl/Config.cpp b/src/frontend/qt_sdl/Config.cpp
 index f767fcc..9e28db8 100644
 --- a/src/frontend/qt_sdl/Config.cpp
@@ -530,14 +549,14 @@ index 7a7f060..102e16c 100755
      void swapScreensToggle();
      void screenEmphasisToggle();
 diff --git a/src/frontend/qt_sdl/InputConfig/InputConfigDialog.cpp b/src/frontend/qt_sdl/InputConfig/InputConfigDialog.cpp
-index beec277..1a32a8e 100644
+index beec277..51d5f0e 100644
 --- a/src/frontend/qt_sdl/InputConfig/InputConfigDialog.cpp
 +++ b/src/frontend/qt_sdl/InputConfig/InputConfigDialog.cpp
 @@ -29,6 +29,7 @@
  #include "InputConfigDialog.h"
  #include "ui_InputConfigDialog.h"
  #include "MapButton.h"
-+#include "../SoundCatalogDialog.h"  // ff-audio1x: ffSoundLab
++#include "../FfSoundLab.h"  // ff-audio1x
  
  
  using namespace melonDS;
@@ -583,19 +602,22 @@ index 0dd3844..06dbe50 100644
      "Toggle slow mo",
      "Toggle FPS limit",
 diff --git a/src/frontend/qt_sdl/Window.cpp b/src/frontend/qt_sdl/Window.cpp
-index 9b3ab95..bfb6f89 100755
+index 9b3ab95..aeb8748 100755
 --- a/src/frontend/qt_sdl/Window.cpp
 +++ b/src/frontend/qt_sdl/Window.cpp
-@@ -77,6 +77,8 @@
+@@ -77,6 +77,11 @@
  //#include "main_shaders.h"
  
  #include "EmuInstance.h"
 +#include "BgmReplacer.h"  // ff-bgm1x
++#include "FfSoundLab.h"  // ff-audio1x
++#ifdef FFBGM_SOUND_LAB
 +#include "SoundCatalogDialog.h"  // ff-bgm1x
++#endif
  #include "ArchiveUtil.h"
  #include "CameraManager.h"
  #include "Window.h"
-@@ -669,6 +671,45 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
+@@ -669,6 +674,45 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
              actAudioSync = menu->addAction("Audio sync");
              actAudioSync->setCheckable(true);
              connect(actAudioSync, &QAction::triggered, this, &MainWindow::onChangeAudioSync);
@@ -641,20 +663,24 @@ index 9b3ab95..bfb6f89 100755
          }
          {
              QMenu * menu = menubar->addMenu("Help");
-@@ -826,8 +867,17 @@ void MainWindow::saveEnabled(bool enabled)
+@@ -826,8 +870,21 @@ void MainWindow::saveEnabled(bool enabled)
      enabledSaved = true;
  }
  
 +// ff-bgm1x: 소리 분류 창 (메뉴, 단축키)
 +void MainWindow::onOpenSoundCatalog()
 +{
-+    if (emuInstance && ffSoundLab()) SoundCatalogDialog::openDlg(this, emuInstance);
++#ifdef FFBGM_SOUND_LAB
++    if (emuInstance) SoundCatalogDialog::openDlg(this, emuInstance);
++#endif
 +}
 +
  void MainWindow::closeEvent(QCloseEvent* event)
  {
 +    // ff-bgm1x: 소리 분류 창이 열려 있으면 먼저 닫는다 (에뮬레이터가 정리된 뒤에 닫히면 사라진 것을 건드린다)
++#ifdef FFBGM_SOUND_LAB
 +    SoundCatalogDialog::closeFor(emuInstance);
++#endif
 +
      if (emuInstance)
      {

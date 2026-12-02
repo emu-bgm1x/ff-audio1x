@@ -16,9 +16,9 @@
 
 ## 받기
 
-완성된 실행 파일은 [Releases](../../releases/latest) 에 모두 있습니다 (2026.12.02). Lemuroid 는 2026.11.20 판 그대로입니다.
-PC 판은 묶음이 둘입니다. 기본 zip 은 소리 분류 메뉴가 없고, **1x Lab** zip 에서만 소리 분류 창을 씁니다
-(안드로이드의 1x Lab 앱처럼. 실행 파일 옆의 `ff-audio1x-lab.txt` 가 그 표시입니다).
+완성된 실행 파일은 [Releases](../../releases/latest) 에 모두 있습니다 (2026.12.02).
+PC 판은 묶음이 둘입니다. 기본 zip 은 소리 분류 기능을 빼고 빌드한 판이고, **1x Lab** zip 에만 소리 분류 창이 있습니다
+(안드로이드의 1x Lab 앱도 같음. 빌드 옵션 `FFBGM_SOUND_LAB`).
 수정한 소스는 에뮬레이터마다 원본을 포크한 저장소에 있습니다. 브랜치마다 원본 공식 버전 위의 커밋 하나입니다.
 
 ### Windows
@@ -36,7 +36,7 @@ PC 판은 묶음이 둘입니다. 기본 zip 은 소리 분류 메뉴가 없고,
 
 | 기기 | 앱 | 받기 | 설치 | 소스 |
 |---|---|---|---|---|
-| GBA, GB/GBC | Lemuroid | [64비트 apk](../../releases/download/2026.12.02/ff-audio1x-2026.11.20-Lemuroid-64bit.apk), [32비트 apk](../../releases/download/2026.12.02/ff-audio1x-2026.11.20-Lemuroid-32bit.apk)<br>1x Lab: [64비트](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-Lemuroid-lab-64bit.apk), [32비트](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-Lemuroid-lab-32bit.apk) | 공식 앱과 함께 설치됨 | [Lemuroid](https://github.com/emu-bgm1x/Lemuroid/tree/main), [LibretroDroid](https://github.com/emu-bgm1x/LibretroDroid/tree/main) `main`, [Gambatte](https://github.com/emu-bgm1x/gambatte-libretro/tree/bgm) `bgm`, GBA 코어는 위 mGBA·VBA-M |
+| GBA, GB/GBC | Lemuroid | [64비트 apk](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-Lemuroid-64bit.apk), [32비트 apk](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-Lemuroid-32bit.apk)<br>1x Lab: [64비트](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-Lemuroid-lab-64bit.apk), [32비트](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-Lemuroid-lab-32bit.apk) | 공식 앱과 함께 설치됨 | [Lemuroid](https://github.com/emu-bgm1x/Lemuroid/tree/main), [LibretroDroid](https://github.com/emu-bgm1x/LibretroDroid/tree/main) `main`, [Gambatte](https://github.com/emu-bgm1x/gambatte-libretro/tree/bgm) `bgm`, GBA 코어는 위 mGBA·VBA-M |
 | NDS | melonDS | [apk](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-melonDS-android.apk)<br>[1x Lab apk](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-melonDS-android-lab.apk) | 공식 앱을 지우고 설치 (서명이 다름) | [emu-bgm1x/melonDS-android](https://github.com/emu-bgm1x/melonDS-android/tree/main) `main` (코어: [emu-bgm1x/melonDS](https://github.com/emu-bgm1x/melonDS/tree/android-lib) `android-lib`) |
 | 3DS | Azahar 2127.1 | [apk](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-Azahar-2127.1-android.apk)<br>[1x Lab apk](../../releases/download/2026.12.02/ff-audio1x-2026.12.02-Azahar-2127.1-android-lab.apk) | 공식 앱과 함께 설치됨 | [emu-bgm1x/azahar](https://github.com/emu-bgm1x/azahar/tree/2127.1) `2127.1` |
 
@@ -145,9 +145,9 @@ A tool that copies settings and saves from the official emulators to the ff-audi
 
 ### Downloads
 
-All prebuilt files are in [Releases](../../releases/latest) (2026.12.02; Lemuroid is the 2026.11.20 build).
-Each PC emulator has two zips: the default one has no sound classification menu, the **1x Lab** zip has it
-(like the Android 1x Lab apps; `ff-audio1x-lab.txt` next to the executable turns it on). The modified source of each emulator is in a fork of
+All prebuilt files are in [Releases](../../releases/latest) (2026.12.02).
+Each PC emulator has two zips: the default one is built without sound classification, the **1x Lab** zip has it
+(same for the Android 1x Lab apps; build option `FFBGM_SOUND_LAB`). The modified source of each emulator is in a fork of
 the upstream repository; each branch is a single commit on top of the official upstream version.
 The download and source links are the same as in the two tables above ([Windows](#windows), [Android](#android)).
 The Android builds are APKs (not on the Play Store), so installing them requires allowing "unknown sources".

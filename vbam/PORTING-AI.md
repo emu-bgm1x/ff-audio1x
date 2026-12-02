@@ -1,5 +1,7 @@
 # VBA-M (GBA, GB/GBC) 이식 안내서 — ff-audio1x
 
+> 빌드 옵션 `FFBGM_SOUND_LAB` (기본 꺼짐): 켜면 소리 분류(분류 창·분류 파일·롬 소리 목록·미리 듣기)가 들어간 "1x Lab" 판, 끄면 그 코드를 빼고 1배속 코드가 최소 구현(`SoundCatalogLite.h` / `sound_catalog_lite.h`, 항상 자동 판단)을 쓰는 기본판이 된다. 배포는 두 가지를 모두 만든다.
+
 기준: VisualBoyAdvance-M **2.2.3** (태그 `v2.2.3`, 커밋 `48ed03b`). 기능 설명과 메뉴는 `FEATURES-ko.txt` 를 보세요.
 mGBA 판(`mgba/`)과 같은 재생기 코드를 VBA-M 의 wx 프런트엔드에 연결한 것입니다.
 

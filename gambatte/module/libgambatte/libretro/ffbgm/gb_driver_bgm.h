@@ -13,7 +13,11 @@
 #include <vector>
 
 #include "gsc_player.h"
+#ifdef FFBGM_SOUND_LAB
 #include "sound_catalog.h"
+#else
+#include "sound_catalog_lite.h"  // ff-audio1x: 기본 코어에는 소리 분류가 없다
+#endif
 
 namespace QGBA {
 

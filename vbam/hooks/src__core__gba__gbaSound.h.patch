@@ -1,5 +1,5 @@
 diff --git a/src/core/gba/gbaSound.h b/src/core/gba/gbaSound.h
-index 8575409..bf69c2a 100644
+index 85754090..bf69c2a8 100644
 --- a/src/core/gba/gbaSound.h
 +++ b/src/core/gba/gbaSound.h
 @@ -31,6 +31,8 @@ float soundGetVolume();

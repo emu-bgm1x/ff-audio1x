@@ -1,5 +1,5 @@
 diff --git a/src/core/gba/gbaSound.cpp b/src/core/gba/gbaSound.cpp
-index 8eca8ea..e0de407 100644
+index 8eca8ea7..e0de407d 100644
 --- a/src/core/gba/gbaSound.cpp
 +++ b/src/core/gba/gbaSound.cpp
 @@ -50,6 +50,7 @@ int soundTicks = SOUND_CLOCK_TICKS_;

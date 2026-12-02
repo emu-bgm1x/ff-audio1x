@@ -1,13 +1,22 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 4cad4b818..ccdfda30e 100644
+index 4cad4b818..db0a0e9aa 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -962,7 +962,17 @@ endif()
+@@ -960,12 +960,32 @@ if(BUILD_PYTHON)
+ 	add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/src/platform/python ${CMAKE_CURRENT_BINARY_DIR}/python)
+ endif()
  
++# ff-audio1x: ON = "1x Lab" build with sound classification (default build has none)
++option(FFBGM_SOUND_LAB "ff-audio1x: build sound classification (1x Lab)" OFF)
++
  if(BUILD_LIBRETRO)
  	file(GLOB RETRO_SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/platform/libretro/*.c)
 +	# ff-bgm1x: Qt 판과 같은 BGM 1배속 코드 (../common 과 qt 의 BgmReplacer/GbDriverBgm)
 +	file(GLOB FF_BGM1X_COMMON_SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/ffbgm-common/*.cpp)
++	# ff-audio1x: 소리 분류(목록·파일·분류 화면 명령)는 1x Lab 코어에만
++	if(NOT FFBGM_SOUND_LAB)
++		list(FILTER FF_BGM1X_COMMON_SRC EXCLUDE REGEX "(sound_catalog|catalog_command)[.]cpp$")
++	endif()
 +	list(APPEND RETRO_SRC
 +		${CMAKE_CURRENT_SOURCE_DIR}/src/platform/libretro/ff_bgm1x.cpp
 +		${CMAKE_CURRENT_SOURCE_DIR}/src/platform/qt/BgmReplacer.cpp
@@ -20,6 +29,12 @@ index 4cad4b818..ccdfda30e 100644
  	add_dependencies(${BINARY_NAME}_libretro ${BINARY_NAME}-version-info)
  	set_target_properties(${BINARY_NAME}_libretro PROPERTIES PREFIX "" COMPILE_DEFINITIONS "__LIBRETRO__;COLOR_16_BIT;COLOR_5_6_5;DISABLE_THREADING;MGBA_STANDALONE;${OS_DEFINES};${FUNCTION_DEFINES};MINIMAL_CORE=2")
  	target_link_libraries(${BINARY_NAME}_libretro ${OS_LIB})
++	if(FFBGM_SOUND_LAB)
++		target_compile_definitions(${BINARY_NAME}_libretro PRIVATE FFBGM_SOUND_LAB)
++	endif()
+ 	if(MSVC)
+ 		install(TARGETS ${BINARY_NAME}_libretro RUNTIME DESTINATION ${LIBRETRO_LIBDIR} COMPONENT ${BINARY_NAME}_libretro)
+ 	else()
 diff --git a/include/mgba/internal/gb/audio.h b/include/mgba/internal/gb/audio.h
 index 5b8993ac5..831a69d18 100644
 --- a/include/mgba/internal/gb/audio.h
@@ -1167,10 +1182,10 @@ index 0794b3743..657b5cd08 100644
  
  }
 diff --git a/src/platform/qt/CMakeLists.txt b/src/platform/qt/CMakeLists.txt
-index 19ab3516d..3d8d3582e 100644
+index 19ab3516d..51827c130 100644
 --- a/src/platform/qt/CMakeLists.txt
 +++ b/src/platform/qt/CMakeLists.txt
-@@ -74,7 +74,27 @@ if(QT_TYPE STREQUAL STATIC_LIBRARY)
+@@ -74,7 +74,31 @@ if(QT_TYPE STREQUAL STATIC_LIBRARY)
  	list(APPEND QT_DEFINES QT_STATIC)
  endif()
  
@@ -1179,7 +1194,13 @@ index 19ab3516d..3d8d3582e 100644
 +set(GBA_BGM_DIR ${CMAKE_SOURCE_DIR}/src/ffbgm-common)
 +set(GBA_BGM_COPY ${CMAKE_CURRENT_BINARY_DIR}/gbabgm)
 +set(GBA_BGM_SRC)
-+foreach(f rom.h rom.cpp mp2k_engine.h mp2k_engine.cpp bgm_mirror.h bgm_mirror.cpp sound_catalog.h sound_catalog.cpp winutil.h)
++# ff-audio1x: 소리 분류(sound_catalog)와 분류 창은 1x Lab 빌드에만 (FFBGM_SOUND_LAB)
++set(GBA_BGM_FILES rom.h rom.cpp mp2k_engine.h mp2k_engine.cpp bgm_mirror.h bgm_mirror.cpp sound_catalog_lite.h winutil.h)
++if(FFBGM_SOUND_LAB)
++	list(APPEND GBA_BGM_FILES sound_catalog.h sound_catalog.cpp)
++	add_definitions(-DFFBGM_SOUND_LAB)
++endif()
++foreach(f ${GBA_BGM_FILES})
 +	configure_file(${GBA_BGM_DIR}/${f} ${GBA_BGM_COPY}/${f} COPYONLY)
 +	if(f MATCHES "[.]cpp$")
 +		list(APPEND GBA_BGM_SRC ${GBA_BGM_COPY}/${f})
@@ -1191,14 +1212,23 @@ index 19ab3516d..3d8d3582e 100644
 +
  set(SOURCE_FILES
 +	BgmReplacer.cpp
-+	FfSoundCatalogDialog.cpp
-+	FfSoundPreview.cpp
 +	GbDriverBgm.cpp
 +	GscPlayer.cpp
  	AboutScreen.cpp
  	AbstractUpdater.cpp
  	Action.cpp
-@@ -249,6 +269,11 @@ if(USE_DISCORD_RPC)
+@@ -143,6 +167,10 @@ set(SOURCE_FILES
+ 	VFileDevice.cpp
+ 	VideoProxy.cpp
+ 	VideoView.cpp)
++if(FFBGM_SOUND_LAB)
++	list(APPEND SOURCE_FILES FfSoundCatalogDialog.cpp FfSoundPreview.cpp)
++endif()
++
+ 
+ set(UI_FILES
+ 	AboutScreen.ui
+@@ -249,6 +277,11 @@ if(USE_DISCORD_RPC)
  	list(APPEND SOURCE_FILES DiscordCoordinator.cpp)
  endif()
  
@@ -1210,7 +1240,7 @@ index 19ab3516d..3d8d3582e 100644
  if(ENABLE_SCRIPTING)
  	list(APPEND SOURCE_FILES
  		scripting/ScriptingController.cpp
-@@ -419,7 +444,7 @@ if(QT_STATIC)
+@@ -419,7 +452,7 @@ if(QT_STATIC)
  		list(APPEND QT_LIBRARIES ${QT}::FontDatabaseSupport ${QT}::XcbQpa ${QT}::QWaylandIntegrationPlugin)
  	endif()
  endif()
@@ -1427,26 +1457,30 @@ index 6e8e8226b..12d7b933f 100644
              <property name="orientation">
               <enum>Qt::Horizontal</enum>
 diff --git a/src/platform/qt/Window.cpp b/src/platform/qt/Window.cpp
-index 54a69ecf8..f00b027fd 100644
+index 54a69ecf8..630c729ee 100644
 --- a/src/platform/qt/Window.cpp
 +++ b/src/platform/qt/Window.cpp
-@@ -4,6 +4,7 @@
+@@ -4,6 +4,9 @@
   * License, v. 2.0. If a copy of the MPL was not distributed with this
   * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
  #include "Window.h"
++#ifdef FFBGM_SOUND_LAB
 +#include "FfSoundCatalogDialog.h"
++#endif
  
  #include <QKeyEvent>
  #include <QKeySequence>
-@@ -797,6 +798,7 @@ void Window::hideEvent(QHideEvent* event) {
+@@ -797,6 +800,9 @@ void Window::hideEvent(QHideEvent* event) {
  }
  
  void Window::closeEvent(QCloseEvent* event) {
++#ifdef FFBGM_SOUND_LAB
 +	FfSoundCatalogDialog::closeIfOpen();  // ff-bgm1x: 소리 분류 창을 먼저 닫는다
++#endif
  	emit shutdown();
  	m_config->setQtOption("windowPos", pos(), m_playerId > 0 ? QString("player%0").arg(m_playerId) : QString());
  	m_config->setQtOption("maximized", isMaximized());
-@@ -1613,6 +1615,69 @@ void Window::setupMenu(QMenuBar* menubar) {
+@@ -1613,6 +1619,71 @@ void Window::setupMenu(QMenuBar* menubar) {
  		reloadConfig();
  	}, this);
  
@@ -1495,8 +1529,9 @@ index 54a69ecf8..f00b027fd 100644
 +		reloadConfig();
 +	}, this);
 +
-+	// ff-bgm1x: 소리 분류 창 (단축키는 설정 > 단축키에서 직접 지정, 기본 없음). 1x Lab 묶음에서만
-+	if (ffSoundLab()) m_actions.addAction(QString::fromUtf8("소리 분류..."), "ffbgmSoundCatalog", [this]() {
++#ifdef FFBGM_SOUND_LAB  // ff-audio1x: 소리 분류는 1x Lab 빌드에만
++	// ff-bgm1x: 소리 분류 창 (단축키는 설정 > 단축키에서 직접 지정, 기본 없음)
++	m_actions.addAction(QString::fromUtf8("소리 분류..."), "ffbgmSoundCatalog", [this]() {
 +		FfSoundCatalogDialog::Hooks hooks;
 +		hooks.bgm = [this]() -> BgmReplacer* {
 +			return m_controller ? m_controller->bgmReplacer() : nullptr;
@@ -1512,11 +1547,12 @@ index 54a69ecf8..f00b027fd 100644
 +		};
 +		FfSoundCatalogDialog::open(this, std::move(hooks));
 +	}, "av");
++#endif
 +
  	m_actions.addMenu(tr("FPS target"),"target", "av");
  	ConfigOption* fpsTargetOption = m_config->addOption("fpsTarget");
  	QMap<double, Action*> fpsTargets;
-@@ -1836,6 +1901,16 @@ void Window::setupOptions() {
+@@ -1836,6 +1907,16 @@ void Window::setupOptions() {
  		reloadConfig();
  	}, this);
  

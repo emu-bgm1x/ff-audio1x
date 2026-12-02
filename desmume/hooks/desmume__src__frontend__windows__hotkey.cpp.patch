@@ -1,5 +1,5 @@
 diff --git a/desmume/src/frontend/windows/hotkey.cpp b/desmume/src/frontend/windows/hotkey.cpp
-index 4bdab10..6040146 100644
+index 4bdab10..33c47f2 100644
 --- a/desmume/src/frontend/windows/hotkey.cpp
 +++ b/desmume/src/frontend/windows/hotkey.cpp
 @@ -25,6 +25,7 @@
@@ -10,7 +10,7 @@ index 4bdab10..6040146 100644
  
  #include "NDSSystem.h"
  #include "saves.h"
-@@ -528,6 +529,18 @@ void HK_FrameLimitToggle(int, bool justPressed) {
+@@ -528,6 +529,20 @@ void HK_FrameLimitToggle(int, bool justPressed) {
  	WritePrivateProfileInt("FrameLimit", "FrameLimit", FrameLimit, IniName);
  }
  
@@ -19,7 +19,9 @@ index 4bdab10..6040146 100644
 +	WritePrivateProfileBool((char*)"ff-bgm1x", (char*)"Bgm1x", ffbgm_bgm1x(), (char*)IniName);
 +}
 +void HK_FfbgmSoundWindow(int, bool justPressed) {
++#ifdef FFBGM_SOUND_LAB
 +	ffbgm_openSoundWindow(MainWindow->getHWnd());
++#endif
 +}
 +void HK_FfbgmCutsceneToggle(int, bool justPressed) {
 +	ffbgm_setFfCutscenes(!ffbgm_ffCutscenes());
@@ -29,7 +31,7 @@ index 4bdab10..6040146 100644
  void HK_FrameAdvanceKeyDown(int, bool justPressed) { FrameAdvance(true); }
  void HK_FrameAdvanceKeyUp(int) { FrameAdvance(false); }
  
-@@ -696,6 +709,24 @@ void InitCustomKeys (SCustomKeys *keys)
+@@ -696,6 +711,28 @@ void InitCustomKeys (SCustomKeys *keys)
  	keys->FrameLimitToggle.page = HOTKEY_PAGE_MAIN;
  	keys->FrameLimitToggle.key = NULL;
  
@@ -48,7 +50,11 @@ index 4bdab10..6040146 100644
 +	keys->FfbgmSoundWindow.handleKeyDown = HK_FfbgmSoundWindow;
 +	keys->FfbgmSoundWindow.code = "FfbgmSoundWindow";
 +	keys->FfbgmSoundWindow.name = STRW(ID_LABEL_HK_FFSOUNDWIN);
-+	keys->FfbgmSoundWindow.page = ffbgm_soundLab() ? HOTKEY_PAGE_MAIN : NUM_HOTKEY_PAGE;  // ff-audio1x: 1x Lab 묶음에서만 보인다
++#ifdef FFBGM_SOUND_LAB
++	keys->FfbgmSoundWindow.page = HOTKEY_PAGE_MAIN;
++#else
++	keys->FfbgmSoundWindow.page = NUM_HOTKEY_PAGE;  // ff-audio1x: 소리 분류는 1x Lab 빌드에만
++#endif
 +	keys->FfbgmSoundWindow.key = NULL;
 +
  	keys->IncreasePressure.handleKeyDown = HK_IncreasePressure;

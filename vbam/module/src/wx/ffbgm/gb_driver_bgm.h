@@ -13,7 +13,11 @@
 #include <vector>
 
 #include "wx/ffbgm/gsc_player.h"
+#ifdef FFBGM_SOUND_LAB
 #include "wx/ffbgm/sound_catalog.h"
+#else
+#include "wx/ffbgm/sound_catalog_lite.h"  // ff-audio1x: default build has no sound classification
+#endif
 
 namespace QGBA {
 

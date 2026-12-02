@@ -1,13 +1,15 @@
 diff --git a/src/citra_qt/CMakeLists.txt b/src/citra_qt/CMakeLists.txt
-index 8723f05..5cbee12 100644
+index 8723f05..325016b 100644
 --- a/src/citra_qt/CMakeLists.txt
 +++ b/src/citra_qt/CMakeLists.txt
-@@ -29,6 +29,8 @@ add_library(citra_qt STATIC EXCLUDE_FROM_ALL
-     camera/qt_multimedia_camera.h
-     citra_qt.cpp
-     citra_qt.h
-+    ff_sound_catalog_dialog.cpp
-+    ff_sound_catalog_dialog.h
-     configuration/config.cpp
-     configuration/config.h
-     configuration/configure.ui
+@@ -299,6 +299,10 @@ if(ENABLE_SDL2)
+     target_compile_definitions(citra_qt PRIVATE HAVE_SDL2)
+ endif()
+ 
++if (FFBGM_SOUND_LAB)
++    target_sources(citra_qt PRIVATE ff_sound_catalog_dialog.cpp ff_sound_catalog_dialog.h)
++endif()
++
+ create_target_directory_groups(citra_qt)
+ 
+ target_link_libraries(citra_qt PRIVATE audio_core citra_common citra_core input_common network video_core)

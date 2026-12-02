@@ -1,5 +1,5 @@
 diff --git a/src/core/gb/gbSound.cpp b/src/core/gb/gbSound.cpp
-index b546e74..d7f0390 100644
+index b546e74c..d7f0390c 100644
 --- a/src/core/gb/gbSound.cpp
 +++ b/src/core/gb/gbSound.cpp
 @@ -21,6 +21,9 @@ static Gb_Apu* gb_apu;

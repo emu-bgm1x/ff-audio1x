@@ -187,7 +187,7 @@ index abf9786..dfe004e 100644
      <ClInclude Include="..\..\utils\advanscene.h" />
      <ClInclude Include="..\..\utils\AsmJit\asmjit.h" />
 diff --git a/desmume/src/frontend/windows/hotkey.cpp b/desmume/src/frontend/windows/hotkey.cpp
-index 4bdab10..6040146 100644
+index 4bdab10..33c47f2 100644
 --- a/desmume/src/frontend/windows/hotkey.cpp
 +++ b/desmume/src/frontend/windows/hotkey.cpp
 @@ -25,6 +25,7 @@
@@ -198,7 +198,7 @@ index 4bdab10..6040146 100644
  
  #include "NDSSystem.h"
  #include "saves.h"
-@@ -528,6 +529,18 @@ void HK_FrameLimitToggle(int, bool justPressed) {
+@@ -528,6 +529,20 @@ void HK_FrameLimitToggle(int, bool justPressed) {
  	WritePrivateProfileInt("FrameLimit", "FrameLimit", FrameLimit, IniName);
  }
  
@@ -207,7 +207,9 @@ index 4bdab10..6040146 100644
 +	WritePrivateProfileBool((char*)"ff-bgm1x", (char*)"Bgm1x", ffbgm_bgm1x(), (char*)IniName);
 +}
 +void HK_FfbgmSoundWindow(int, bool justPressed) {
++#ifdef FFBGM_SOUND_LAB
 +	ffbgm_openSoundWindow(MainWindow->getHWnd());
++#endif
 +}
 +void HK_FfbgmCutsceneToggle(int, bool justPressed) {
 +	ffbgm_setFfCutscenes(!ffbgm_ffCutscenes());
@@ -217,7 +219,7 @@ index 4bdab10..6040146 100644
  void HK_FrameAdvanceKeyDown(int, bool justPressed) { FrameAdvance(true); }
  void HK_FrameAdvanceKeyUp(int) { FrameAdvance(false); }
  
-@@ -696,6 +709,24 @@ void InitCustomKeys (SCustomKeys *keys)
+@@ -696,6 +711,28 @@ void InitCustomKeys (SCustomKeys *keys)
  	keys->FrameLimitToggle.page = HOTKEY_PAGE_MAIN;
  	keys->FrameLimitToggle.key = NULL;
  
@@ -236,7 +238,11 @@ index 4bdab10..6040146 100644
 +	keys->FfbgmSoundWindow.handleKeyDown = HK_FfbgmSoundWindow;
 +	keys->FfbgmSoundWindow.code = "FfbgmSoundWindow";
 +	keys->FfbgmSoundWindow.name = STRW(ID_LABEL_HK_FFSOUNDWIN);
-+	keys->FfbgmSoundWindow.page = ffbgm_soundLab() ? HOTKEY_PAGE_MAIN : NUM_HOTKEY_PAGE;  // ff-audio1x: 1x Lab 묶음에서만 보인다
++#ifdef FFBGM_SOUND_LAB
++	keys->FfbgmSoundWindow.page = HOTKEY_PAGE_MAIN;
++#else
++	keys->FfbgmSoundWindow.page = NUM_HOTKEY_PAGE;  // ff-audio1x: 소리 분류는 1x Lab 빌드에만
++#endif
 +	keys->FfbgmSoundWindow.key = NULL;
 +
  	keys->IncreasePressure.handleKeyDown = HK_IncreasePressure;
@@ -256,7 +262,7 @@ index 6a79c58..4424275 100644
  	SCustomKey PlayMovie, RecordMovie, StopMovie, ToggleReadOnly;
  	
 diff --git a/desmume/src/frontend/windows/main.cpp b/desmume/src/frontend/windows/main.cpp
-index f84ccea..3a9b2b4 100644
+index f84ccea..3bb7cde 100644
 --- a/desmume/src/frontend/windows/main.cpp
 +++ b/desmume/src/frontend/windows/main.cpp
 @@ -1,4 +1,5 @@
@@ -316,15 +322,17 @@ index f84ccea..3a9b2b4 100644
  	{
  		SpeedThrottle();
  	}
-@@ -1663,6 +1670,7 @@ int MenuInit()
+@@ -1663,6 +1670,9 @@ int MenuInit()
  	MENUITEMINFO mm = {0};
  
  	mainMenu = LoadMenu(hAppInst, MAKEINTRESOURCE(MENU_PRINCIPAL)); //Load Menu, and store handle
-+	if (!ffbgm_soundLab()) DeleteMenu(mainMenu, IDC_FFBGM_SOUNDWIN, MF_BYCOMMAND);  // ff-audio1x: 소리 분류는 1x Lab 묶음에서만
++#ifndef FFBGM_SOUND_LAB
++	DeleteMenu(mainMenu, IDC_FFBGM_SOUNDWIN, MF_BYCOMMAND);  // ff-audio1x: 소리 분류는 1x Lab 빌드에만
++#endif
  	if (!MainWindow->setMenu(mainMenu)) return 0;
  
  	InitRecentRoms();
-@@ -2093,6 +2101,12 @@ int _main()
+@@ -2093,6 +2103,12 @@ int _main()
  	start_paused = cmdline.start_paused!=0;
  	
  	FrameLimit = (cmdline.disable_limiter == 1) ? false : GetPrivateProfileBool("FrameLimit", "FrameLimit", true, IniName);
@@ -337,7 +345,7 @@ index f84ccea..3a9b2b4 100644
  	
  	// Temporary scanline parameter setting for Windows.
  	// TODO: When videofilter.cpp becomes Windows-friendly, replace the direct setting of
-@@ -3815,6 +3829,15 @@ LRESULT CALLBACK WindowProcedure (HWND hwnd, UINT message, WPARAM wParam, LPARAM
+@@ -3815,6 +3831,15 @@ LRESULT CALLBACK WindowProcedure (HWND hwnd, UINT message, WPARAM wParam, LPARAM
  			MainWindow->checkMenu(ID_VIEW_DISPLAYRTC,CommonSettings.hud.ShowRTC);
  			MainWindow->checkMenu(ID_VIEW_HUDEDITOR, HudEditorMode);
  			MainWindow->checkMenu(IDC_FRAMELIMIT, FrameLimit);
@@ -353,15 +361,17 @@ index f84ccea..3a9b2b4 100644
  			
  			//Frame Skip
  			MainWindow->checkMenu(IDC_FRAMESKIPAUTO, autoframeskipenab);
-@@ -3954,6 +3977,7 @@ LRESULT CALLBACK WindowProcedure (HWND hwnd, UINT message, WPARAM wParam, LPARAM
+@@ -3954,6 +3979,9 @@ LRESULT CALLBACK WindowProcedure (HWND hwnd, UINT message, WPARAM wParam, LPARAM
  	case WM_DESTROY:
  	case WM_CLOSE:
  		{
++#ifdef FFBGM_SOUND_LAB
 +			ffbgm_closeSoundWindow();  // ff-bgm1x: close the sound window before teardown
++#endif
  			NDS_Pause();
  			if (true/*AskSave()*/)	//Ask Save comes from the Ram Watch dialog.  The dialog uses .wch files and this allows asks the user if he wants to save changes first, should he cancel, closing will not happen
  			{
-@@ -5344,6 +5368,27 @@ DOKEYDOWN:
+@@ -5344,6 +5372,29 @@ DOKEYDOWN:
  			break;
  	
  
@@ -380,7 +390,9 @@ index f84ccea..3a9b2b4 100644
 +			WritePrivateProfileBool((char*)"ff-bgm1x", (char*)"Sfx1x", ffbgm_sfx1x(), (char*)IniName);
 +			break;
 +		case IDC_FFBGM_SOUNDWIN:
++#ifdef FFBGM_SOUND_LAB
 +			ffbgm_openSoundWindow(hwnd);
++#endif
 +			break;
 +		case IDC_FFBGM_CUTSCENE:
 +			ffbgm_setFfCutscenes(!ffbgm_ffCutscenes());
@@ -389,7 +401,7 @@ index f84ccea..3a9b2b4 100644
  		case IDC_FRAMELIMIT:
  			FrameLimit ^= 1;
  			WritePrivateProfileInt("FrameLimit", "FrameLimit", FrameLimit, IniName);
-@@ -6496,6 +6541,7 @@ static void SoundSettings_updateSynchMode(HWND hDlg)
+@@ -6496,6 +6547,7 @@ static void SoundSettings_updateSynchMode(HWND hDlg)
  static LRESULT CALLBACK SoundSettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
  {
  	static UINT_PTR timerid=0;
@@ -397,7 +409,7 @@ index f84ccea..3a9b2b4 100644
  	switch (uMsg)
  	{
  	case WM_INITDIALOG:
-@@ -6544,6 +6590,10 @@ static LRESULT CALLBACK SoundSettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam
+@@ -6544,6 +6596,10 @@ static LRESULT CALLBACK SoundSettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam
  			// Set Selected Volume
  			SendDlgItemMessage(hDlg, IDC_SLVOLUME, TBM_SETPOS, TRUE, sndvolume);
  			SoundSettings_updateVolumeReadout(hDlg);
@@ -408,7 +420,7 @@ index f84ccea..3a9b2b4 100644
  
  			// Set spu advanced
  			CheckDlgItem(hDlg,IDC_SPU_ADVANCED,CommonSettings.spu_advanced);
-@@ -6553,6 +6603,14 @@ static LRESULT CALLBACK SoundSettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam
+@@ -6553,6 +6609,14 @@ static LRESULT CALLBACK SoundSettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam
  		}
  	case WM_HSCROLL:
  		SoundSettings_updateVolumeReadout(hDlg);
@@ -423,7 +435,7 @@ index f84ccea..3a9b2b4 100644
  		break;
  
  	case WM_TIMER:
-@@ -6627,11 +6685,13 @@ static LRESULT CALLBACK SoundSettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam
+@@ -6627,11 +6691,13 @@ static LRESULT CALLBACK SoundSettingsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam
  					//write spu advanced
  					CommonSettings.spu_advanced = IsDlgCheckboxChecked(hDlg,IDC_SPU_ADVANCED);
  					WritePrivateProfileBool("Sound","SpuAdvanced",CommonSettings.spu_advanced,IniName);

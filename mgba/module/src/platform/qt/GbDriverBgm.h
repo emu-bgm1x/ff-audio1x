@@ -15,7 +15,11 @@
 #include <mgba/core/interface.h>
 
 #include "GscPlayer.h"
+#ifdef FFBGM_SOUND_LAB
 #include "sound_catalog.h"
+#else
+#include "sound_catalog_lite.h"  // ff-audio1x: 기본 빌드에는 소리 분류가 없다
+#endif
 
 struct mCore;
 

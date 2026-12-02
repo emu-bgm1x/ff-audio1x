@@ -1,8 +1,8 @@
 diff --git a/app/build.gradle.kts b/app/build.gradle.kts
-index 1844d756..70a213dd 100644
+index 1844d756..d5284c87 100644
 --- a/app/build.gradle.kts
 +++ b/app/build.gradle.kts
-@@ -38,6 +38,11 @@ android {
+@@ -38,15 +38,23 @@ android {
          ndk {
              abiFilters.addAll(listOf("arm64-v8a", "x86_64"))
          }
@@ -14,7 +14,11 @@ index 1844d756..70a213dd 100644
          externalNativeBuild {
              cmake {
                  cppFlags("-std=c++17 -Wno-write-strings")
-@@ -47,6 +52,7 @@ android {
++                // ff-audio1x: 소리 분류 네이티브 코드는 1x Lab 앱에만 넣는다
++                arguments("-DFFBGM_SOUND_LAB=" + (if (ffbgmLab) "ON" else "OFF"))
+             }
+         }
+     }
      buildFeatures {
          viewBinding = true
          compose = true
@@ -22,7 +26,7 @@ index 1844d756..70a213dd 100644
      }
      buildTypes {
          getByName("release") {
-@@ -147,6 +153,7 @@ dependencies {
+@@ -147,6 +155,7 @@ dependencies {
      implementation(libs.compose.markdown)
      implementation(libs.compose.material)
      implementation(libs.compose.material3)

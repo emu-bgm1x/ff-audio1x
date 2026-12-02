@@ -1,4 +1,6 @@
-﻿// ff-bgm1x: DeSmuME 의 소리 분류 창 (melonDS 판 SoundCatalogDialog 와 같은 동작, Windows 기본 창으로 만든다).
+﻿// ff-audio1x: 소리 분류는 "1x Lab" 빌드(FFBGM_SOUND_LAB)에만 들어간다
+#ifdef FFBGM_SOUND_LAB
+// ff-bgm1x: DeSmuME 의 소리 분류 창 (melonDS 판 SoundCatalogDialog 와 같은 동작, Windows 기본 창으로 만든다).
 //
 // 이 창이 앞에 있으면 게임을 일시정지하고, 에뮬레이터 창을 누르면 게임을 다시 돌리며 나온 소리를 목록에 모은다(수집 모드).
 // 목록의 소리마다 재생/일시정지, 중지, 분류 지정, 볼륨, 기본값으로 되돌리기. 지정 칸·볼륨 칸을 두 번 클릭하면 그 자리에서 바꾸고,
@@ -544,23 +546,8 @@ LRESULT CALLBACK wndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 
 } // namespace
 
-bool ffbgm_soundLab()
-{
-    static int on = -1;
-    if (on < 0)
-    {
-        wchar_t path[MAX_PATH * 2] = {};
-        const DWORD n = GetModuleFileNameW(nullptr, path, MAX_PATH * 2);
-        std::wstring p(path, n);
-        p = p.substr(0, p.find_last_of(L"\\/") + 1) + L"ff-audio1x-lab.txt";
-        on = GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES ? 1 : 0;
-    }
-    return on == 1;
-}
-
 void ffbgm_openSoundWindow(void* parentHwnd)
 {
-    if (!ffbgm_soundLab()) return;
     if (g_win)
     {
         ShowWindow(g_win->hwnd, SW_SHOWNORMAL);
@@ -600,3 +587,4 @@ void ffbgm_closeSoundWindow()
 {
     if (g_win && g_win->hwnd) DestroyWindow(g_win->hwnd);
 }
+#endif // FFBGM_SOUND_LAB

@@ -1329,4 +1329,6 @@ void ffbgm_setSfx1x(bool on) { g_bgm.setSfx1x(on); }
 bool ffbgm_sfx1x() { return g_bgm.sfxAt1x(); }
 void ffbgm_setSfxVolume(int volume) { g_bgm.setSfxVolume(std::clamp(volume, 0, 256)); }
 int ffbgm_sfxVolume() { return g_bgm.sfxVolumeValue(); }
+#ifdef FFBGM_SOUND_LAB
 SoundCatalog& ffbgm_catalog() { return g_bgm.catalog(); }
+#endif

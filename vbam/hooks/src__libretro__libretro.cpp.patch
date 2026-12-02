@@ -1,5 +1,5 @@
 diff --git a/src/libretro/libretro.cpp b/src/libretro/libretro.cpp
-index 6dcfd84..69f3bfb 100644
+index 6dcfd849..69f3bfbf 100644
 --- a/src/libretro/libretro.cpp
 +++ b/src/libretro/libretro.cpp
 @@ -7,6 +7,7 @@

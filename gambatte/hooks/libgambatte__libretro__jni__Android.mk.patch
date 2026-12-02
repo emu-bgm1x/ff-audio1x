@@ -1,17 +1,21 @@
 diff --git a/libgambatte/libretro/jni/Android.mk b/libgambatte/libretro/jni/Android.mk
-index fa935a6..ede8a3b 100644
+index fa935a6..8fd0a58 100644
 --- a/libgambatte/libretro/jni/Android.mk
 +++ b/libgambatte/libretro/jni/Android.mk
-@@ -19,10 +19,20 @@ ifneq ($(GIT_VERSION)," unknown")
+@@ -19,10 +19,24 @@ ifneq ($(GIT_VERSION)," unknown")
    COREFLAGS += -DGIT_VERSION=\"$(GIT_VERSION)\"
  endif
  
 +# ff-bgm1x: 연결 코드 (C++17, 본체와 따로 빌드)
 +include $(CLEAR_VARS)
 +LOCAL_MODULE    := ffbgm
-+LOCAL_SRC_FILES := $(LIBRETRO_DIR)/ff_bgm1x_gb.cpp $(LIBRETRO_DIR)/ffbgm/gb_driver_bgm.cpp $(LIBRETRO_DIR)/ffbgm/gsc_player.cpp \
-+                   $(LIBRETRO_DIR)/ffbgm/sound_catalog.cpp $(LIBRETRO_DIR)/ffbgm/catalog_command.cpp
++LOCAL_SRC_FILES := $(LIBRETRO_DIR)/ff_bgm1x_gb.cpp $(LIBRETRO_DIR)/ffbgm/gb_driver_bgm.cpp $(LIBRETRO_DIR)/ffbgm/gsc_player.cpp
 +LOCAL_CPPFLAGS  := $(COREFLAGS) $(INCFLAGS) -std=c++17
++# ff-audio1x: 소리 분류는 1x Lab 코어에만 (ndk-build FFBGM_SOUND_LAB=1)
++ifeq ($(FFBGM_SOUND_LAB),1)
++LOCAL_SRC_FILES += $(LIBRETRO_DIR)/ffbgm/sound_catalog.cpp $(LIBRETRO_DIR)/ffbgm/catalog_command.cpp
++LOCAL_CPPFLAGS  += -DFFBGM_SOUND_LAB
++endif
 +LOCAL_C_INCLUDES := $(ROOT_DIR)/libgambatte/include $(LIBRETRO_DIR)/ffbgm
 +include $(BUILD_STATIC_LIBRARY)
 +

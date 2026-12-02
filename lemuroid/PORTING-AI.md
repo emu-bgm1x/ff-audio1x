@@ -1,5 +1,7 @@
 # Lemuroid (Android, GBA·GB/GBC) 이식 안내서 — ff-audio1x
 
+> 빌드 옵션 `FFBGM_SOUND_LAB` (기본 꺼짐): 켜면 소리 분류(분류 창·분류 파일·롬 소리 목록·미리 듣기)가 들어간 "1x Lab" 판, 끄면 그 코드를 빼고 1배속 코드가 최소 구현(`SoundCatalogLite.h` / `sound_catalog_lite.h`, 항상 자동 판단)을 쓰는 기본판이 된다. 배포는 두 가지를 모두 만든다.
+
 GBA·GB/GBC 를 안드로이드에서 돌리는 판입니다. 네 저장소가 한 앱이 됩니다.
 
 | 폴더 | 원본 저장소 | 기준 커밋 | 하는 일 |

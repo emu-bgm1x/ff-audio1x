@@ -1,5 +1,5 @@
 diff --git a/src/wx/panel.cpp b/src/wx/panel.cpp
-index c3be387..d136c43 100644
+index c3be3876..d136c434 100644
 --- a/src/wx/panel.cpp
 +++ b/src/wx/panel.cpp
 @@ -3,6 +3,7 @@

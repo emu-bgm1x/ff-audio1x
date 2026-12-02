@@ -1,13 +1,15 @@
 diff --git a/app/src/main/cpp/MelonInstance.h b/app/src/main/cpp/MelonInstance.h
-index cfbf3dc2..ed62d4e0 100644
+index cfbf3dc2..10a1dfd0 100644
 --- a/app/src/main/cpp/MelonInstance.h
 +++ b/app/src/main/cpp/MelonInstance.h
-@@ -14,13 +14,15 @@
+@@ -14,13 +14,17 @@
  #include "renderer/ScreenshotRenderer.h"
  #include "retroachievements/RetroAchievementsManager.h"
  #include "net/Net.h"
 +#include "bgm1x/BgmReplacer.h"
++#ifdef FFBGM_SOUND_LAB
 +#include "bgm1x/SoundPreview.h"
++#endif
  
  using namespace melonDS;
  
@@ -19,7 +21,7 @@ index cfbf3dc2..ed62d4e0 100644
  {
  
  public:
-@@ -73,7 +75,20 @@ public:
+@@ -73,7 +77,20 @@ public:
      std::string getRichPresenceStatus();
      std::vector<RetroAchievements::RARuntimeAchievement> getRuntimeAchievements();
  
@@ -40,13 +42,15 @@ index cfbf3dc2..ed62d4e0 100644
      void updateRenderer();
      void setBatteryLevels();
      void setDateTime();
-@@ -100,6 +115,10 @@ private:
+@@ -100,6 +117,12 @@ private:
      Renderer currentRenderer;
      bool isRenderConfigurationDirty;
      int frame;
 +
 +    std::unique_ptr<BgmReplacer> bgmReplacer;
++#ifdef FFBGM_SOUND_LAB
 +    SoundPreview soundPreview;
++#endif
 +    std::atomic<int> bgmOutputRate {48000};
  };
  

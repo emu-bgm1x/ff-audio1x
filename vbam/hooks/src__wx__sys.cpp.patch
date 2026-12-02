@@ -1,5 +1,5 @@
 diff --git a/src/wx/sys.cpp b/src/wx/sys.cpp
-index cbeff0b..1272b3c 100644
+index cbeff0bf..1272b3c6 100644
 --- a/src/wx/sys.cpp
 +++ b/src/wx/sys.cpp
 @@ -1,6 +1,9 @@

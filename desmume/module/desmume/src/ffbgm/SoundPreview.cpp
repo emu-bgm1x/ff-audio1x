@@ -1,4 +1,6 @@
-﻿// ff-bgm1x: 소리 분류 창의 재생. 설명은 SoundPreview.h
+﻿// ff-audio1x: 소리 분류는 "1x Lab" 빌드(FFBGM_SOUND_LAB)에만 들어간다
+#ifdef FFBGM_SOUND_LAB
+// ff-bgm1x: 소리 분류 창의 재생. 설명은 SoundPreview.h
 #include "SoundPreview.h"
 
 #include <algorithm>
@@ -316,3 +318,4 @@ double SoundPreview::lengthSeconds()
     if (useStrm && strmFile.rate > 0) return (double)strmFile.samples / strmFile.rate;
     return 0;
 }
+#endif // FFBGM_SOUND_LAB

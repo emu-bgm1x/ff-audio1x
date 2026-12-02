@@ -11,7 +11,11 @@
 
 #include "mp2k_engine.h"
 #include "rom.h"
+#ifdef FFBGM_SOUND_LAB
 #include "sound_catalog.h"
+#else
+#include "sound_catalog_lite.h"  // ff-audio1x: default build has no sound classification
+#endif
 
 constexpr uint32_t kMp2kIdent = 0x68736D53;  // 'Smsh'
 constexpr uint32_t kSoundInfoPtr = 0x03007FF0;

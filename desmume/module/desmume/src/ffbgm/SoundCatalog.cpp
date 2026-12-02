@@ -1,4 +1,6 @@
-﻿// ff-bgm1x: 게임 소리 목록과 사용자 분류. 설명은 SoundCatalog.h
+﻿// ff-audio1x: 소리 분류는 "1x Lab" 빌드(FFBGM_SOUND_LAB)에만 들어간다
+#ifdef FFBGM_SOUND_LAB
+// ff-bgm1x: 게임 소리 목록과 사용자 분류. 설명은 SoundCatalog.h
 #include "SoundCatalog.h"
 
 #include <algorithm>
@@ -621,3 +623,4 @@ bool SoundCatalog::exportTo(const std::string& path) const
     f << text;
     return (bool)f;
 }
+#endif // FFBGM_SOUND_LAB

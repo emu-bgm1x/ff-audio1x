@@ -25,7 +25,11 @@
 
 #include "audio_core/audio_types.h"
 #include "audio_core/hle/sfx_mirror.h"
+#ifdef FFBGM_SOUND_LAB
 #include "audio_core/hle/sound_catalog.h"
+#else
+#include "audio_core/hle/sound_catalog_lite.h"  // 기본 빌드: 소리 분류 없음
+#endif
 #include "common/common_types.h"
 
 namespace FileSys {

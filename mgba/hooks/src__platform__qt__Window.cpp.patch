@@ -1,24 +1,28 @@
 diff --git a/src/platform/qt/Window.cpp b/src/platform/qt/Window.cpp
-index 54a69ecf8..f00b027fd 100644
+index 54a69ecf8..630c729ee 100644
 --- a/src/platform/qt/Window.cpp
 +++ b/src/platform/qt/Window.cpp
-@@ -4,6 +4,7 @@
+@@ -4,6 +4,9 @@
   * License, v. 2.0. If a copy of the MPL was not distributed with this
   * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
  #include "Window.h"
++#ifdef FFBGM_SOUND_LAB
 +#include "FfSoundCatalogDialog.h"
++#endif
  
  #include <QKeyEvent>
  #include <QKeySequence>
-@@ -797,6 +798,7 @@ void Window::hideEvent(QHideEvent* event) {
+@@ -797,6 +800,9 @@ void Window::hideEvent(QHideEvent* event) {
  }
  
  void Window::closeEvent(QCloseEvent* event) {
++#ifdef FFBGM_SOUND_LAB
 +	FfSoundCatalogDialog::closeIfOpen();  // ff-bgm1x: 소리 분류 창을 먼저 닫는다
++#endif
  	emit shutdown();
  	m_config->setQtOption("windowPos", pos(), m_playerId > 0 ? QString("player%0").arg(m_playerId) : QString());
  	m_config->setQtOption("maximized", isMaximized());
-@@ -1613,6 +1615,69 @@ void Window::setupMenu(QMenuBar* menubar) {
+@@ -1613,6 +1619,71 @@ void Window::setupMenu(QMenuBar* menubar) {
  		reloadConfig();
  	}, this);
  
@@ -67,8 +71,9 @@ index 54a69ecf8..f00b027fd 100644
 +		reloadConfig();
 +	}, this);
 +
-+	// ff-bgm1x: 소리 분류 창 (단축키는 설정 > 단축키에서 직접 지정, 기본 없음). 1x Lab 묶음에서만
-+	if (ffSoundLab()) m_actions.addAction(QString::fromUtf8("소리 분류..."), "ffbgmSoundCatalog", [this]() {
++#ifdef FFBGM_SOUND_LAB  // ff-audio1x: 소리 분류는 1x Lab 빌드에만
++	// ff-bgm1x: 소리 분류 창 (단축키는 설정 > 단축키에서 직접 지정, 기본 없음)
++	m_actions.addAction(QString::fromUtf8("소리 분류..."), "ffbgmSoundCatalog", [this]() {
 +		FfSoundCatalogDialog::Hooks hooks;
 +		hooks.bgm = [this]() -> BgmReplacer* {
 +			return m_controller ? m_controller->bgmReplacer() : nullptr;
@@ -84,11 +89,12 @@ index 54a69ecf8..f00b027fd 100644
 +		};
 +		FfSoundCatalogDialog::open(this, std::move(hooks));
 +	}, "av");
++#endif
 +
  	m_actions.addMenu(tr("FPS target"),"target", "av");
  	ConfigOption* fpsTargetOption = m_config->addOption("fpsTarget");
  	QMap<double, Action*> fpsTargets;
-@@ -1836,6 +1901,16 @@ void Window::setupOptions() {
+@@ -1836,6 +1907,16 @@ void Window::setupOptions() {
  		reloadConfig();
  	}, this);
  

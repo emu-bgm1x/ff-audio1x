@@ -1,8 +1,8 @@
 diff --git a/src/wx/CMakeLists.txt b/src/wx/CMakeLists.txt
-index 69c05bb..3fc92ba 100644
+index 69c05bb8..cfeab2d2 100644
 --- a/src/wx/CMakeLists.txt
 +++ b/src/wx/CMakeLists.txt
-@@ -416,6 +416,26 @@ endif()
+@@ -416,6 +416,30 @@ endif()
  
  target_sources(visualboyadvance-m PRIVATE ${VBAM_WX_COMMON} ${VBAM_ICON_PATH})
  
@@ -15,9 +15,13 @@ index 69c05bb..3fc92ba 100644
 +    ffbgm/gb_driver_bgm.cpp
 +    ffbgm/gsc_player.cpp
 +    ffbgm/vbam_bgm.cpp
-+    ffbgm/sound_catalog.cpp
-+    ffbgm/sound_dialog.cpp
 +)
++# ff-audio1x: sound classification (catalog, dialog) only in the "1x Lab" build
++option(FFBGM_SOUND_LAB "ff-audio1x: build sound classification (1x Lab)" OFF)
++if(FFBGM_SOUND_LAB)
++    target_sources(visualboyadvance-m PRIVATE ffbgm/sound_catalog.cpp ffbgm/sound_dialog.cpp)
++    target_compile_definitions(visualboyadvance-m PRIVATE FFBGM_SOUND_LAB)
++endif()
 +# ff-bgm1x 파일의 한글 문자열을 UTF-8 그대로 쓰게 한다 (소리 분류 창의 글자)
 +if(MSVC)
 +    set_source_files_properties(

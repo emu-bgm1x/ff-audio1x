@@ -1,5 +1,5 @@
 diff --git a/src/core/apu/Gb_Apu.cpp b/src/core/apu/Gb_Apu.cpp
-index 7fbcee5..4ffa3e7 100644
+index 7fbcee53..4ffa3e75 100644
 --- a/src/core/apu/Gb_Apu.cpp
 +++ b/src/core/apu/Gb_Apu.cpp
 @@ -24,8 +24,11 @@ int const power_mask = 0x80;
@@ -64,7 +64,7 @@ index 7fbcee5..4ffa3e7 100644
  	}
  }
 diff --git a/src/core/apu/Gb_Apu.h b/src/core/apu/Gb_Apu.h
-index 8fe53e6..b89ff05 100644
+index 8fe53e6c..b89ff05b 100644
 --- a/src/core/apu/Gb_Apu.h
 +++ b/src/core/apu/Gb_Apu.h
 @@ -59,6 +59,9 @@ class Gb_Apu
@@ -92,7 +92,7 @@ index 8fe53e6..b89ff05 100644
          void reset_lengths();
          void reset_regs();
 diff --git a/src/core/gb/gbSound.cpp b/src/core/gb/gbSound.cpp
-index b546e74..d7f0390 100644
+index b546e74c..d7f0390c 100644
 --- a/src/core/gb/gbSound.cpp
 +++ b/src/core/gb/gbSound.cpp
 @@ -21,6 +21,9 @@ static Gb_Apu* gb_apu;
@@ -163,7 +163,7 @@ index b546e74..d7f0390 100644
      }
  
 diff --git a/src/core/gb/gbSound.h b/src/core/gb/gbSound.h
-index 7a39ca1..e1b3531 100644
+index 7a39ca13..e1b35311 100644
 --- a/src/core/gb/gbSound.h
 +++ b/src/core/gb/gbSound.h
 @@ -70,6 +70,10 @@ uint8_t gbSoundRead(int st, uint16_t address);
@@ -178,7 +178,7 @@ index 7a39ca1..e1b3531 100644
  extern int soundTicks; // Number of 16.8 MHz clocks until gbSoundTick() will be called
  
 diff --git a/src/core/gba/gbaSound.cpp b/src/core/gba/gbaSound.cpp
-index 8eca8ea..e0de407 100644
+index 8eca8ea7..e0de407d 100644
 --- a/src/core/gba/gbaSound.cpp
 +++ b/src/core/gba/gbaSound.cpp
 @@ -50,6 +50,7 @@ int soundTicks = SOUND_CLOCK_TICKS_;
@@ -212,7 +212,7 @@ index 8eca8ea..e0de407 100644
  {
      if (!soundDriver)
 diff --git a/src/core/gba/gbaSound.h b/src/core/gba/gbaSound.h
-index 8575409..bf69c2a 100644
+index 85754090..bf69c2a8 100644
 --- a/src/core/gba/gbaSound.h
 +++ b/src/core/gba/gbaSound.h
 @@ -31,6 +31,8 @@ float soundGetVolume();
@@ -225,20 +225,25 @@ index 8575409..bf69c2a 100644
  // Pauses/resumes system sound output
  void soundPause();
 diff --git a/src/libretro/Makefile.common b/src/libretro/Makefile.common
-index 32306b3..eea597d 100644
+index 32306b38..93c66846 100644
 --- a/src/libretro/Makefile.common
 +++ b/src/libretro/Makefile.common
-@@ -23,7 +23,7 @@ SOURCES_CXX :=
+@@ -23,7 +23,12 @@ SOURCES_CXX :=
  
  SOURCES_CXX += \
  	$(CORE_DIR)/libretro/libretro.cpp \
 -	$(CORE_DIR)/libretro/SoundRetro.cpp
-+	$(CORE_DIR)/libretro/SoundRetro.cpp 	$(CORE_DIR)/libretro/ff_bgm1x.cpp 	$(CORE_DIR)/wx/ffbgm/bgm_mirror.cpp 	$(CORE_DIR)/wx/ffbgm/mp2k_engine.cpp 	$(CORE_DIR)/wx/ffbgm/rom.cpp 	$(CORE_DIR)/wx/ffbgm/sound_catalog.cpp
++	$(CORE_DIR)/libretro/SoundRetro.cpp 	$(CORE_DIR)/libretro/ff_bgm1x.cpp 	$(CORE_DIR)/wx/ffbgm/bgm_mirror.cpp 	$(CORE_DIR)/wx/ffbgm/mp2k_engine.cpp 	$(CORE_DIR)/wx/ffbgm/rom.cpp
++# ff-audio1x: sound classification only in the "1x Lab" core (make FFBGM_SOUND_LAB=1)
++ifeq ($(FFBGM_SOUND_LAB),1)
++SOURCES_CXX += $(CORE_DIR)/wx/ffbgm/sound_catalog.cpp
++VBA_DEFINES += -DFFBGM_SOUND_LAB
++endif
  
  SOURCES_CXX += \
  	$(CORE_DIR)/core/base/internal/file_util_internal.cpp \
 diff --git a/src/libretro/libretro.cpp b/src/libretro/libretro.cpp
-index 6dcfd84..69f3bfb 100644
+index 6dcfd849..69f3bfbf 100644
 --- a/src/libretro/libretro.cpp
 +++ b/src/libretro/libretro.cpp
 @@ -7,6 +7,7 @@
@@ -316,7 +321,7 @@ index 6dcfd84..69f3bfb 100644
  
  unsigned retro_get_region(void)
 diff --git a/src/libretro/libretro_core_options.h b/src/libretro/libretro_core_options.h
-index 99c0d4d..d3d26e4 100644
+index 99c0d4d7..d3d26e46 100644
 --- a/src/libretro/libretro_core_options.h
 +++ b/src/libretro/libretro_core_options.h
 @@ -303,6 +303,72 @@ struct retro_core_option_v2_definition option_defs_us[] = {
@@ -393,7 +398,7 @@ index 99c0d4d..d3d26e4 100644
          "vbam_turboenable",
          "Enable Turbo Buttons",
 diff --git a/src/libretro/link.T b/src/libretro/link.T
-index 78f657b..03edef2 100644
+index 78f657b3..03edef28 100644
 --- a/src/libretro/link.T
 +++ b/src/libretro/link.T
 @@ -1,5 +1,5 @@
@@ -404,10 +409,10 @@ index 78f657b..03edef2 100644
  };
  
 diff --git a/src/wx/CMakeLists.txt b/src/wx/CMakeLists.txt
-index 69c05bb..3fc92ba 100644
+index 69c05bb8..cfeab2d2 100644
 --- a/src/wx/CMakeLists.txt
 +++ b/src/wx/CMakeLists.txt
-@@ -416,6 +416,26 @@ endif()
+@@ -416,6 +416,30 @@ endif()
  
  target_sources(visualboyadvance-m PRIVATE ${VBAM_WX_COMMON} ${VBAM_ICON_PATH})
  
@@ -420,9 +425,13 @@ index 69c05bb..3fc92ba 100644
 +    ffbgm/gb_driver_bgm.cpp
 +    ffbgm/gsc_player.cpp
 +    ffbgm/vbam_bgm.cpp
-+    ffbgm/sound_catalog.cpp
-+    ffbgm/sound_dialog.cpp
 +)
++# ff-audio1x: sound classification (catalog, dialog) only in the "1x Lab" build
++option(FFBGM_SOUND_LAB "ff-audio1x: build sound classification (1x Lab)" OFF)
++if(FFBGM_SOUND_LAB)
++    target_sources(visualboyadvance-m PRIVATE ffbgm/sound_catalog.cpp ffbgm/sound_dialog.cpp)
++    target_compile_definitions(visualboyadvance-m PRIVATE FFBGM_SOUND_LAB)
++endif()
 +# ff-bgm1x 파일의 한글 문자열을 UTF-8 그대로 쓰게 한다 (소리 분류 창의 글자)
 +if(MSVC)
 +    set_source_files_properties(
@@ -435,15 +444,17 @@ index 69c05bb..3fc92ba 100644
      target_include_directories(visualboyadvance-m PRIVATE ${SDL3_INCLUDE_DIRS})
  else()
 diff --git a/src/wx/cmdevents.cpp b/src/wx/cmdevents.cpp
-index 4778292..0a5b683 100644
+index 4778292f..ee1e67d7 100644
 --- a/src/wx/cmdevents.cpp
 +++ b/src/wx/cmdevents.cpp
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,6 @@
++#ifdef FFBGM_SOUND_LAB
 +#include "wx/ffbgm/sound_dialog.h"
++#endif
  #include "wx/wxvbam.h"
  
  #include <wx/aboutdlg.h>
-@@ -2479,6 +2480,31 @@ EVT_HANDLER(AGBPrinter, "Enable AGB printer")
+@@ -2479,6 +2482,33 @@ EVT_HANDLER(AGBPrinter, "Enable AGB printer")
      GetMenuOptionConfig("AGBPrinter", config::OptionID::kPrefAgbPrint);
  }
  
@@ -469,14 +480,16 @@ index 4778292..0a5b683 100644
 +
 +EVT_HANDLER(FfbgmSoundCatalog, "Sound classification window (ff-bgm1x)")
 +{
++#ifdef FFBGM_SOUND_LAB
 +    ffbgm::OpenSoundDialog(this);
++#endif
 +}
 +
  EVT_HANDLER_MASK(GBALcdFilter, "Enable LCD filter", CMDEN_GBA)
  {
      GetMenuOptionConfig("GBALcdFilter", config::OptionID::kGBALCDFilter);
 diff --git a/src/wx/config/internal/option-internal.cpp b/src/wx/config/internal/option-internal.cpp
-index 8ea3831..0159ff4 100644
+index 8ea38311..0159ff4e 100644
 --- a/src/wx/config/internal/option-internal.cpp
 +++ b/src/wx/config/internal/option-internal.cpp
 @@ -265,6 +265,11 @@ std::array<Option, kNbOptions>& Option::All() {
@@ -516,7 +529,7 @@ index 8ea3831..0159ff4 100644
      OptionData{"Language/ExternalTranslations", _("External translations")},
  
 diff --git a/src/wx/config/option-id.h b/src/wx/config/option-id.h
-index d73f662..fa87b8b 100644
+index d73f6622..fa87b8b6 100644
 --- a/src/wx/config/option-id.h
 +++ b/src/wx/config/option-id.h
 @@ -141,6 +141,11 @@ enum class OptionID {
@@ -532,7 +545,7 @@ index d73f662..fa87b8b 100644
      kExternalTranslations,
  
 diff --git a/src/wx/config/option-proxy.h b/src/wx/config/option-proxy.h
-index b370e03..97eaa00 100644
+index b370e030..97eaa003 100644
 --- a/src/wx/config/option-proxy.h
 +++ b/src/wx/config/option-proxy.h
 @@ -145,6 +145,11 @@ static constexpr std::array<Option::Type, kNbOptions> kOptionsTypes = {
@@ -548,7 +561,7 @@ index b370e03..97eaa00 100644
      /*kExternalTranslations*/ Option::Type::kBool,
  };
 diff --git a/src/wx/dialogs/sound-config.cpp b/src/wx/dialogs/sound-config.cpp
-index c4d58b6..ae5e7cf 100644
+index c4d58b65..ae5e7cfe 100644
 --- a/src/wx/dialogs/sound-config.cpp
 +++ b/src/wx/dialogs/sound-config.cpp
 @@ -167,6 +167,13 @@ SoundConfig::SoundConfig(wxWindow* parent) : BaseDialog(parent, "SoundConfig") {
@@ -566,33 +579,27 @@ index c4d58b6..ae5e7cf 100644
      GetValidatedChild("Rate")->SetValidator(SoundRateValidator());
  
 diff --git a/src/wx/guiinit.cpp b/src/wx/guiinit.cpp
-index deac905..c30392b 100644
+index deac9054..e51e6838 100644
 --- a/src/wx/guiinit.cpp
 +++ b/src/wx/guiinit.cpp
-@@ -39,6 +39,7 @@
- #include "core/gba/gbaFlash.h"
- #include "core/gba/gbaGlobals.h"
- #include "wx/config/cmdtab.h"
-+#include "wx/ffbgm/sound_dialog.h"  // ff-audio1x: SoundLab
- #include "wx/config/option-proxy.h"
- #include "wx/dialogs/accel-config.h"
- #include "wx/dialogs/base-dialog.h"
-@@ -1718,6 +1719,13 @@ bool MainFrame::BindControls()
+@@ -1718,6 +1718,15 @@ bool MainFrame::BindControls()
          // save all menu items in the command table
          for (cmditem& cmd_item : cmdtab) {
              wxMenuItem* mi = cmd_item.mi = XRCITEM_I(cmd_item.cmd_id);
-+            // ff-audio1x: sound classification only in the "1x Lab" package
-+            if (cmd_item.cmd_id == XRCID("FfbgmSoundCatalog") && !ffbgm::SoundLab()) {
++#ifndef FFBGM_SOUND_LAB
++            // ff-audio1x: sound classification only in the "1x Lab" build
++            if (cmd_item.cmd_id == XRCID("FfbgmSoundCatalog")) {
 +                if (mi)
 +                    mi->GetMenu()->Remove(mi);
 +                cmd_item.mi = NULL;
 +                continue;
 +            }
++#endif
  // remove unsupported commands first
  #ifdef NO_FFMPEG
  
 diff --git a/src/wx/panel.cpp b/src/wx/panel.cpp
-index c3be387..d136c43 100644
+index c3be3876..d136c434 100644
 --- a/src/wx/panel.cpp
 +++ b/src/wx/panel.cpp
 @@ -3,6 +3,7 @@
@@ -645,7 +652,7 @@ index c3be387..d136c43 100644
      if (OPTION(kPrefAutoSaveLoadCheatList) && cheats_dirty) {
          wxFileName cfn = loaded_game;
 diff --git a/src/wx/sys.cpp b/src/wx/sys.cpp
-index cbeff0b..1272b3c 100644
+index cbeff0bf..1272b3c6 100644
 --- a/src/wx/sys.cpp
 +++ b/src/wx/sys.cpp
 @@ -1,6 +1,9 @@
@@ -696,7 +703,7 @@ index cbeff0b..1272b3c 100644
  #endif
  }
 diff --git a/src/wx/xrc/MainMenu.xrc b/src/wx/xrc/MainMenu.xrc
-index 54525af..27f8d5f 100644
+index 54525af1..27f8d5f7 100644
 --- a/src/wx/xrc/MainMenu.xrc
 +++ b/src/wx/xrc/MainMenu.xrc
 @@ -410,6 +410,26 @@
@@ -727,7 +734,7 @@ index 54525af..27f8d5f 100644
        <object class="wxMenu">
          <label>_Input</label>
 diff --git a/src/wx/xrc/SoundConfig.xrc b/src/wx/xrc/SoundConfig.xrc
-index f4cabf4..a0c921f 100644
+index f4cabf43..a0c921f0 100644
 --- a/src/wx/xrc/SoundConfig.xrc
 +++ b/src/wx/xrc/SoundConfig.xrc
 @@ -66,6 +66,22 @@

@@ -1,5 +1,5 @@
 diff --git a/src/core/gb/gbSound.h b/src/core/gb/gbSound.h
-index 7a39ca1..e1b3531 100644
+index 7a39ca13..e1b35311 100644
 --- a/src/core/gb/gbSound.h
 +++ b/src/core/gb/gbSound.h
 @@ -70,6 +70,10 @@ uint8_t gbSoundRead(int st, uint16_t address);

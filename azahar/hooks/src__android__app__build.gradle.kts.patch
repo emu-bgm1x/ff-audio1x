@@ -1,8 +1,8 @@
 diff --git a/src/android/app/build.gradle.kts b/src/android/app/build.gradle.kts
-index 0ca28ba..e7e9098 100644
+index 0ca28ba..31cca13 100644
 --- a/src/android/app/build.gradle.kts
 +++ b/src/android/app/build.gradle.kts
-@@ -91,6 +91,12 @@ android {
+@@ -91,6 +91,18 @@ android {
          // ^ Has no suffix, unlike VERSION_NAME
          buildConfigField("String", "GIT_HASH", "\"${getGitHash()}\"")
          buildConfigField("String", "BRANCH", "\"${getBranch()}\"")
@@ -12,6 +12,12 @@ index 0ca28ba..e7e9098 100644
 +        if (ffbgmLab) applicationIdSuffix = ".lab"
 +        buildConfigField("boolean", "FF_LAB", ffbgmLab.toString())
 +        manifestPlaceholders["ffAppLabel"] = if (ffbgmLab) "Azahar 1x Lab" else "@string/app_name"
++        // ff-audio1x: 소리 분류 네이티브 코드는 1x Lab 앱에만 넣는다
++        externalNativeBuild {
++            cmake {
++                arguments("-DFFBGM_SOUND_LAB=" + (if (ffbgmLab) "ON" else "OFF"))
++            }
++        }
      }
  
      val keystoreFile = System.getenv("ANDROID_KEYSTORE_FILE")
