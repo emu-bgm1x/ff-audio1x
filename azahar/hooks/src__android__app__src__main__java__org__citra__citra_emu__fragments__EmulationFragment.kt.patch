@@ -1,23 +1,23 @@
 diff --git a/src/android/app/src/main/java/org/citra/citra_emu/fragments/EmulationFragment.kt b/src/android/app/src/main/java/org/citra/citra_emu/fragments/EmulationFragment.kt
-index 63430da..ca753a9 100644
+index c04e44f..7df410f 100644
 --- a/src/android/app/src/main/java/org/citra/citra_emu/fragments/EmulationFragment.kt
 +++ b/src/android/app/src/main/java/org/citra/citra_emu/fragments/EmulationFragment.kt
-@@ -67,8 +67,11 @@ import org.citra.citra_emu.databinding.FragmentEmulationBinding
+@@ -64,8 +64,11 @@ import org.citra.citra_emu.databinding.FragmentEmulationBinding
  import org.citra.citra_emu.display.PortraitScreenLayout
  import org.citra.citra_emu.display.ScreenAdjustmentUtil
  import org.citra.citra_emu.display.ScreenLayout
 +import org.citra.citra_emu.display.ScreenLayoutEditor
  import org.citra.citra_emu.display.SecondaryDisplayLayout
- import org.citra.citra_emu.features.hotkeys.Hotkey
-+import org.citra.citra_emu.features.hotkeys.HotkeyUtility
++import org.citra.citra_emu.features.input.GamepadEventHandler
+ import org.citra.citra_emu.features.input.Hotkey
 +import org.citra.citra_emu.overlay.FfCustomButtons
  import org.citra.citra_emu.features.settings.model.BooleanSetting
+ import org.citra.citra_emu.features.settings.model.CitraSettings
  import org.citra.citra_emu.features.settings.model.IntSetting
- import org.citra.citra_emu.features.settings.model.SettingsViewModel
-@@ -90,8 +93,89 @@ class EmulationFragment :
+@@ -86,8 +89,89 @@ import org.citra.citra_emu.viewmodel.EmulationViewModel
+ class EmulationFragment :
      Fragment(),
-     SurfaceHolder.Callback,
-     Choreographer.FrameCallback {
+     SurfaceHolder.Callback {
 +    // ff-bgm1x: 배치 키는 "이 게임" 배치가 있으면 그쪽으로 (FfLayoutScope)
      private val preferences: SharedPreferences
 -        get() = PreferenceManager.getDefaultSharedPreferences(CitraApplication.appContext)
@@ -105,10 +105,10 @@ index 63430da..ca753a9 100644
  
      private lateinit var emulationState: EmulationState
      private var perfStatsUpdater: Runnable? = null
-@@ -193,6 +277,10 @@ class EmulationFragment :
-         }
+@@ -156,6 +240,10 @@ class EmulationFragment :
+         NativeLibrary.setInsertedCartridge(insertedCartridge ?: "")
  
-         Log.info("[EmulationFragment] Starting application " + game.path)
+         Log.info("[EmulationFragment] Starting application " + launchPath)
 +        // ff-bgm1x: 이 게임 배치가 있으면 그것을 쓰도록 (타이틀 ID, 없으면 파일 이름)
 +        org.citra.citra_emu.display.FfLayoutScope.setGame(
 +            if (game.titleId != 0L) java.lang.Long.toHexString(game.titleId) else "f_" + game.filename
@@ -116,7 +116,7 @@ index 63430da..ca753a9 100644
  
          // So this fragment doesn't restart on configuration changes; i.e. rotation.
          retainInstance = true
-@@ -211,6 +299,8 @@ class EmulationFragment :
+@@ -182,6 +270,8 @@ class EmulationFragment :
          _binding = FragmentEmulationBinding.inflate(inflater)
          binding.inGameMenu.menu.findItem(R.id.menu_secondary_screen_layout).isVisible =
              emulationActivity.secondaryDisplayManager.availableDisplays.isNotEmpty()
@@ -125,7 +125,7 @@ index 63430da..ca753a9 100644
          binding.inGameMenu.menu.findItem(R.id.menu_landscape_screen_layout).isVisible =
              CitraApplication.appContext.resources.configuration.orientation !=
              Configuration.ORIENTATION_PORTRAIT
-@@ -233,6 +323,29 @@ class EmulationFragment :
+@@ -203,6 +293,29 @@ class EmulationFragment :
              binding.doneControlConfig.visibility = View.GONE
              binding.surfaceInputOverlay.setIsInEditMode(false)
          }
@@ -134,7 +134,7 @@ index 63430da..ca753a9 100644
 +            binding.drawerLayout.post { binding.drawerLayout.open() }
 +        }
 +        // ff-bgm1x: 사용자가 만든 기능 버튼
-+        val customHotkeys = HotkeyUtility(screenAdjustmentUtil, requireContext())
++        val customHotkeys = GamepadEventHandler(screenAdjustmentUtil, requireContext())
 +        binding.surfaceInputOverlay.onCustomFunction = { function ->
 +            when (function) {
 +                FfCustomButtons.Function.NONE -> {}
@@ -144,7 +144,7 @@ index 63430da..ca753a9 100644
 +                FfCustomButtons.Function.PAUSE_OR_RESUME -> customHotkeys.handleHotkey(Hotkey.PAUSE_OR_RESUME.button)
 +                FfCustomButtons.Function.QUICKSAVE -> customHotkeys.handleHotkey(Hotkey.QUICKSAVE.button)
 +                FfCustomButtons.Function.QUICKLOAD -> customHotkeys.handleHotkey(Hotkey.QUICKLOAD.button)
-+                FfCustomButtons.Function.TURBO -> customHotkeys.handleHotkey(Hotkey.TURBO_LIMIT.button)
++                FfCustomButtons.Function.TURBO -> customHotkeys.handleHotkey(Hotkey.TURBO_TOGGLE.button)
 +                FfCustomButtons.Function.CLOSE_GAME -> customHotkeys.handleHotkey(Hotkey.CLOSE_GAME.button)
 +                FfCustomButtons.Function.BGM_1X -> toggleFfOption(BooleanSetting.FF_BGM1X_BGM_1X, R.string.ff_func_bgm_1x)
 +                FfCustomButtons.Function.VOICES_1X -> toggleFfOption(BooleanSetting.FF_BGM1X_VOICES_1X, R.string.ff_func_voices_1x)
@@ -155,7 +155,7 @@ index 63430da..ca753a9 100644
  
          // Show/hide the "Stats" overlay
          updateShowPerformanceOverlay()
-@@ -263,7 +376,11 @@ class EmulationFragment :
+@@ -233,7 +346,11 @@ class EmulationFragment :
              }
  
              override fun onDrawerClosed(drawerView: View) {
@@ -168,7 +168,7 @@ index 63430da..ca753a9 100644
                  binding.surfaceInputOverlay.isClickable = true
                  binding.surfaceInputOverlay.isFocusable = true
                  binding.surfaceInputOverlay.isFocusableInTouchMode = true
-@@ -393,6 +510,11 @@ class EmulationFragment :
+@@ -364,6 +481,11 @@ class EmulationFragment :
                      true
                  }
  
@@ -180,7 +180,7 @@ index 63430da..ca753a9 100644
                  R.id.menu_cheats -> {
                      val action = EmulationNavigationDirections
                          .actionGlobalCheatsActivity(NativeLibrary.getRunningTitleId())
-@@ -443,6 +565,12 @@ class EmulationFragment :
+@@ -429,6 +551,12 @@ class EmulationFragment :
                          return
                      }
  
@@ -193,7 +193,7 @@ index 63430da..ca753a9 100644
                      if (binding.drawerLayout.isOpen) {
                          binding.drawerLayout.close()
                      } else {
-@@ -572,6 +700,10 @@ class EmulationFragment :
+@@ -569,6 +697,10 @@ class EmulationFragment :
          if (::emulationState.isInitialized && requireActivity().isFinishing) {
              emulationState.stop()
          }
@@ -204,7 +204,7 @@ index 63430da..ca753a9 100644
          EmulationLifecycleUtil.removeHook(onPause)
          EmulationLifecycleUtil.removeHook(onShutdown)
          if (gameFd != null) {
-@@ -1024,6 +1156,11 @@ class EmulationFragment :
+@@ -1020,6 +1152,11 @@ class EmulationFragment :
                      true
                  }
  
@@ -216,7 +216,7 @@ index 63430da..ca753a9 100644
                  else -> true
              }
          }
-@@ -1083,6 +1220,11 @@ class EmulationFragment :
+@@ -1079,6 +1216,11 @@ class EmulationFragment :
                      true
                  }
  
@@ -228,7 +228,7 @@ index 63430da..ca753a9 100644
                  else -> true
              }
          }
-@@ -1254,9 +1396,127 @@ class EmulationFragment :
+@@ -1250,9 +1392,128 @@ class EmulationFragment :
          }
      }
  
@@ -244,10 +244,11 @@ index 63430da..ca753a9 100644
 +    }
 +
 +    private fun toggleFfOption(setting: BooleanSetting, nameRes: Int) {
-+        setting.boolean = !setting.boolean
-+        settings.saveSetting(setting, SettingsFile.FILE_NAME_CONFIG)
++        val on = !CitraSettings.activeSettings.get(setting)
++        CitraSettings.activeSettings.setByCurrentState(setting, on)
++        SettingsFile.saveSetting(setting, CitraSettings.activeSettings)
 +        NativeLibrary.reloadSettings()
-+        val state = getString(if (setting.boolean) R.string.ff_func_state_on else R.string.ff_func_state_off)
++        val state = getString(if (on) R.string.ff_func_state_on else R.string.ff_func_state_off)
 +        Toast.makeText(requireContext(), "${getString(nameRes)}: $state", Toast.LENGTH_SHORT).show()
 +    }
 +
@@ -357,7 +358,7 @@ index 63430da..ca753a9 100644
          enabledButtons.forEachIndexed { i: Int, _: Boolean ->
              // Buttons that are disabled by default
              var defaultValue = true
-@@ -1469,7 +1729,7 @@ class EmulationFragment :
+@@ -1465,7 +1726,7 @@ class EmulationFragment :
  
          val editor = preferences.edit()
          // TODO: This code sucks balls. We need to do this differently. -OS
@@ -366,7 +367,7 @@ index 63430da..ca753a9 100644
              var defaultValue = true
              when (i) {
                  6, 7, 12, 13, 14, 15, 16 -> defaultValue = false
-@@ -1815,5 +2075,10 @@ class EmulationFragment :
+@@ -1810,5 +2071,10 @@ class EmulationFragment :
  
      companion object {
          private val perfStatsUpdateHandler = Handler(Looper.myLooper()!!)

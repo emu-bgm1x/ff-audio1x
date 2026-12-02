@@ -10,7 +10,7 @@ WORK="$(mktemp -d)"
 EMUS=(
   "mgba mgba-emu/mgba 0.10.5"
   "melonds melonDS-emu/melonDS 1.1"
-  "azahar azahar-emu/azahar 2126.2"
+  "azahar azahar-emu/azahar 2127.1"
   "vbam visualboyadvance-m/visualboyadvance-m v2.2.3"
   "desmume TASEmulators/desmume release_0_9_13 --ignore-whitespace"
 )

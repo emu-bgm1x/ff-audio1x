@@ -1,6 +1,18 @@
-# Azahar (3DS) 이식 안내서 — ff-bgm1x
+# Azahar (3DS) 이식 안내서 — ff-audio1x
 
-기준: Azahar **2126.2** 태그. 기능 설명과 메뉴는 `FEATURES-ko.txt` 를 보세요.
+기준: Azahar **2127.1** 태그 (2126.2 판에서 옮김, 아래 "2127.1 에서 바뀐 것"). 기능 설명과 메뉴는 `FEATURES-ko.txt` 를 보세요.
+
+### 2127.1 에서 바뀐 것 (2126.2 판을 옮길 때 고친 곳)
+
+- `Settings.SECTION_*` -> `CitraSettings.SECTION_*`, `HotkeyUtility` -> `GamepadEventHandler`,
+  `Hotkey.TURBO_LIMIT` -> `TURBO_TOGGLE`, `features.hotkeys` -> `features.input`
+- 안드로이드 설정 API: `setting.int`/`.boolean` -> `CitraSettings.activeSettings` 의 get/setByCurrentState
+  + `SettingsFile.saveSetting`. `SwitchSetting`/`SliderSetting` 은 `editingSettings` 를 첫 인수로 받는다
+- 안드로이드 게임별 화면 자리: `Config(program_id)` 뒤에 다시 적용
+- `AppLoader::ReadTitle` 에 `prefer_update_title` 인수가 생김. `false` 를 넘긴다 (2126.2 동작)
+- `dynamic_library/ffmpeg.cpp` 연결부는 뺐다 (공식판에서 FFmpeg 불러오기 코드가 없어짐). PC 정적 빌드는 FFmpeg 없이 한다
+- 상태 불러오기 중 출력 장치가 없어진 순간 1배속 경로가 출력 표본율을 읽다 죽던 문제: 표본율을 atomic 으로 따로 둔다
+  (`dsp_interface.h/.cpp` 의 `ffbgm_output_rate`)
 
 ## 1. 구조 한눈에
 
@@ -100,6 +112,9 @@
 - **스레드**: `MixInto`·`Mirror*` 는 에뮬레이션(DSP) 스레드, `Mix` 는 오디오 출력 스레드, 메뉴 설정은 UI 스레드에서 불린다. `SfxMirror` 는 자체 mutex 로 모든 상태를 지킨다.
 - **배속 중 밀림**: 게임은 배속 배수만큼 빨리 소리를 만든다. 짧은 소리는 다 쌓인 뒤 1배속으로 끝까지 나지만, 게임이 계속 내는 소리는 밀리므로 `kMaxLag`(2.5초)를 넘으면 건너뛴다. 이 값을 줄이면 긴 효과음이 잘리고, 늘리면 주변음이 화면보다 오래 남는다.
 - **반향(aux) 믹스**: 게임이 믹스 1·2 로 보내는 소리는 실제로는 게임의 반향 효과를 거쳐 돌아오지만, 미러는 그 볼륨만큼 원래 소리로 더한다.
+  단 게임이 믹스 1·2 에 건 지연(메아리) 효과는 따라 한다: `Mixers::FfSyncDelays` 가 매 틱 `DelayEffect` 값을 비교해
+  바뀌면 `BgmReplacer::UpdateDelayEffect` -> `SfxMirror::SetDelay` 로 넘긴다 (상태 불러오기 뒤에도). `SfxMirror` 는 원래 표본율
+  160 표본 블록을 믹스별로 만들고(1배속 BGM 도 `BlockSource` 로 같은 블록에 더함) 믹스 1·2 에 같은 지연을 건 뒤 출력 표본율로 바꾼다.
 - 오래 켜 두면(18시간) 메모리 사용이 크게 늘어난 사례가 있다 (v3 이전).
 - **일시정지**: 메뉴의 일시정지는 프레임 진행만 막아(`SetFrameAdvancing`) `SetEmulationRunning` 이 불리지 않는다. 분류 창은 1배속 소리도 멈추려고 직접 `SetEmulationRunning(false)` 를 부른다.
 - 줄바꿈: 이 자료는 LF. Windows 에서 `core.autocrlf` 때문에 패치가 통째로 다르게 보이면 줄바꿈 차이부터 의심한다.

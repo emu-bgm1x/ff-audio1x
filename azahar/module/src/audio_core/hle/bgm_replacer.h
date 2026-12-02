@@ -73,6 +73,9 @@ public:
     bool OnPcmBuffer(std::size_t source_id, u32 address, u32 length, u32 channels);
     void UpdateSourceGain(std::size_t source_id, const std::array<std::array<float, 4>, 3>& gain);
     void UpdateMixerVolumes(const std::array<float, 3>& volumes);
+    // 믹스 (index+1) 의 메아리(delay) 효과가 바뀌었다 (에뮬레이터 DelayEffect 가 지금 쓰는 값).
+    // 1배속 효과음과 1배속 BGM 에도 같은 메아리를 입힌다
+    void UpdateDelayEffect(std::size_t index, bool enable, u32 samples, float g, float a, float b);
     // 효과음 음성 미러 (sfx_mirror.h). 음성이 새 소리를 시작할 때 속도를 보고 방식을 정한다:
     // 0 = 원본 그대로, 1 = 녹음 (배속 중), 2 = 앞당겨 해독 (느린 속도). 0 이 아니면 그 소리는 원본 믹스에서 뺀다
     int MirrorBegin(std::size_t source_id);
@@ -193,7 +196,9 @@ private:
         bool waiting = false;   // 팡파레가 끝나길 기다리는 중
         u64 start_frame = 0;    // 대체 재생을 시작한 DSP 프레임
         double game_pos = -1;   // 게임이 마지막으로 재생하기 시작한 버퍼 위치
-        std::vector<float> last_gl, last_gr;  // 마지막 채널별 좌우 볼륨
+        // 채널별 믹스 0·1·2 의 좌우 볼륨 (Mix 가 부를 때마다 정한다)
+        std::vector<std::array<std::array<float, 2>, 3>> gains;
+        std::vector<std::array<std::array<float, 2>, 3>> last_gains;  // 마지막 볼륨
     };
 
     struct AacOutput {
@@ -258,6 +263,8 @@ private:
     bool DecodeStreamFile(const StreamFile& f, FileSys::RomFSReader& romfs,
                           std::vector<std::vector<s16>>& pcm);
     void MixPreview(s16* buffer, std::size_t frames, u32 sample_rate);
+    // 1배속 BGM 을 원래 샘플레이트 한 블록(160 샘플) 만큼 믹스별로 더한다 (mutex)
+    void RenderBgmBlockLocked(SfxMirror::MixBlock& acc);
 
     SoundCatalog catalog;
     std::array<float, 24> native_gain = [] {

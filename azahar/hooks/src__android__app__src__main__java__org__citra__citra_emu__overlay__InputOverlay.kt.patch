@@ -1,5 +1,5 @@
 diff --git a/src/android/app/src/main/java/org/citra/citra_emu/overlay/InputOverlay.kt b/src/android/app/src/main/java/org/citra/citra_emu/overlay/InputOverlay.kt
-index 06c5ff2..b860207 100644
+index 310323c..303da45 100644
 --- a/src/android/app/src/main/java/org/citra/citra_emu/overlay/InputOverlay.kt
 +++ b/src/android/app/src/main/java/org/citra/citra_emu/overlay/InputOverlay.kt
 @@ -11,6 +11,8 @@ import android.content.res.Configuration
@@ -10,8 +10,8 @@ index 06c5ff2..b860207 100644
 +import android.graphics.Paint
  import android.graphics.Rect
  import android.graphics.drawable.VectorDrawable
- import android.util.AttributeSet
-@@ -23,6 +25,8 @@ import androidx.core.content.ContextCompat
+ import android.os.Build
+@@ -26,6 +28,8 @@ import androidx.core.content.ContextCompat
  import androidx.core.view.ViewCompat
  import androidx.preference.PreferenceManager
  import java.lang.NullPointerException
@@ -20,7 +20,7 @@ index 06c5ff2..b860207 100644
  import kotlin.math.min
  import org.citra.citra_emu.CitraApplication
  import org.citra.citra_emu.NativeLibrary
-@@ -55,10 +59,18 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
+@@ -58,10 +62,18 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
      // Stores the ID of the pointer that interacted with the 3DS touchscreen.
      private var touchscreenPointerId = -1
  
@@ -39,7 +39,7 @@ index 06c5ff2..b860207 100644
  
          // Reset 3ds touchscreen pointer ID
          touchscreenPointerId = -1
-@@ -78,6 +90,11 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
+@@ -87,6 +99,11 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
  
      override fun draw(canvas: Canvas) {
          super.draw(canvas)
@@ -51,7 +51,7 @@ index 06c5ff2..b860207 100644
          overlayButtons.forEach { it.draw(canvas) }
          overlayDpads.forEach { it.draw(canvas) }
          overlayJoysticks.forEach { it.draw(canvas) }
-@@ -196,8 +213,19 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
+@@ -217,8 +234,19 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
                          button.status == NativeLibrary.ButtonState.PRESSED
                      ) {
                          TurboHelper.toggleTurbo(true)
@@ -71,7 +71,7 @@ index 06c5ff2..b860207 100644
                      }
  
                      NativeLibrary.onGamePadEvent(
-@@ -608,6 +636,25 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
+@@ -629,6 +657,25 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
              )
          }
  
@@ -97,7 +97,7 @@ index 06c5ff2..b860207 100644
          if (preferences.getBoolean("buttonToggle16", false)) {
              overlayButtons.add(
                  initializeOverlayButton(
-@@ -647,6 +694,37 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
+@@ -668,6 +715,37 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
              .apply()
      }
  
@@ -135,7 +135,7 @@ index 06c5ff2..b860207 100644
      fun setIsInEditMode(isInEditMode: Boolean) {
          this.isInEditMode = isInEditMode
      }
-@@ -677,6 +755,37 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
+@@ -698,6 +776,37 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
              .apply()
      }
  
@@ -173,7 +173,7 @@ index 06c5ff2..b860207 100644
      fun resetButtonPlacement() {
          val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
          if (isLandscape) {
-@@ -835,6 +944,14 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
+@@ -877,6 +986,14 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
                  NativeLibrary.ButtonType.BUTTON_TURBO.toString() + "-Y",
                  resources.getInteger(R.integer.N3DS_BUTTON_TURBO_Y).toFloat() / 1000 * maxY
              )
@@ -188,7 +188,7 @@ index 06c5ff2..b860207 100644
              .putFloat(
                  Hotkey.COMBO_BUTTON.button.toString() + "-X",
                  resources.getInteger(R.integer.N3DS_BUTTON_COMBO_X).toFloat() / 1000 * maxX
-@@ -997,6 +1114,14 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
+@@ -1060,6 +1177,14 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
                  NativeLibrary.ButtonType.BUTTON_TURBO.toString() + portrait + "-Y",
                  resources.getInteger(R.integer.N3DS_BUTTON_TURBO_PORTRAIT_Y).toFloat() / 1000 * maxY
              )
@@ -203,7 +203,7 @@ index 06c5ff2..b860207 100644
              .putFloat(
                  Hotkey.COMBO_BUTTON.button.toString() + portrait + "-X",
                  resources.getInteger(R.integer.N3DS_BUTTON_COMBO_PORTRAIT_X).toFloat() / 1000 * maxX
-@@ -1011,8 +1136,9 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
+@@ -1074,8 +1199,9 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
      override fun isInEditMode(): Boolean = isInEditMode
  
      companion object {
@@ -214,7 +214,7 @@ index 06c5ff2..b860207 100644
  
          /**
           * Resizes a [Bitmap] by a given scale factor
-@@ -1023,6 +1149,20 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
+@@ -1086,6 +1212,20 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
           * @return The scaled [Bitmap]
           */
          private fun getBitmap(context: Context, drawableId: Int, scale: Float): Bitmap {
@@ -235,7 +235,7 @@ index 06c5ff2..b860207 100644
              try {
                  val bitmap = BitmapFactory.decodeResource(context.resources, drawableId)
                  return resizeBitmap(context, bitmap, scale)
-@@ -1114,7 +1254,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
+@@ -1177,7 +1317,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
                  NativeLibrary.ButtonType.BUTTON_HOME,
                  NativeLibrary.ButtonType.BUTTON_START,
                  NativeLibrary.ButtonType.BUTTON_SELECT,
@@ -245,7 +245,7 @@ index 06c5ff2..b860207 100644
  
                  NativeLibrary.ButtonType.BUTTON_TURBO -> 0.10f
  
-@@ -1163,6 +1304,80 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
+@@ -1226,6 +1367,80 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
              return overlayDrawable
          }
  

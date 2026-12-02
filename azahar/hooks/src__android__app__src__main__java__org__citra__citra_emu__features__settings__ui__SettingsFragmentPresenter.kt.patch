@@ -1,14 +1,15 @@
 diff --git a/src/android/app/src/main/java/org/citra/citra_emu/features/settings/ui/SettingsFragmentPresenter.kt b/src/android/app/src/main/java/org/citra/citra_emu/features/settings/ui/SettingsFragmentPresenter.kt
-index 044216e..3db3aed 100644
+index 0dfe549..82b20f4 100644
 --- a/src/android/app/src/main/java/org/citra/citra_emu/features/settings/ui/SettingsFragmentPresenter.kt
 +++ b/src/android/app/src/main/java/org/citra/citra_emu/features/settings/ui/SettingsFragmentPresenter.kt
-@@ -1826,6 +1826,46 @@ class SettingsFragmentPresenter(private val fragmentView: SettingsFragmentView)
-                     ScaledFloatSetting.AUDIO_VOLUME.defaultValue
+@@ -1830,6 +1830,50 @@ class SettingsFragmentPresenter(
+                     decimals = 0
                  )
              )
 +            // ff-bgm1x: PC 판 에뮬레이션 메뉴의 세 가지와 효과음 볼륨
 +            add(
 +                SwitchSetting(
++                    editingSettings,
 +                    BooleanSetting.FF_BGM1X_BGM_1X,
 +                    R.string.ff_bgm1x_bgm_1x,
 +                    R.string.ff_bgm1x_bgm_1x_description,
@@ -18,6 +19,7 @@ index 044216e..3db3aed 100644
 +            )
 +            add(
 +                SwitchSetting(
++                    editingSettings,
 +                    BooleanSetting.FF_BGM1X_FF_CUTSCENES,
 +                    R.string.ff_bgm1x_ff_cutscenes,
 +                    R.string.ff_bgm1x_ff_cutscenes_description,
@@ -27,6 +29,7 @@ index 044216e..3db3aed 100644
 +            )
 +            add(
 +                SwitchSetting(
++                    editingSettings,
 +                    BooleanSetting.FF_BGM1X_VOICES_1X,
 +                    R.string.ff_bgm1x_voices_1x,
 +                    R.string.ff_bgm1x_voices_1x_description,
@@ -36,6 +39,7 @@ index 044216e..3db3aed 100644
 +            )
 +            add(
 +                SliderSetting(
++                    editingSettings,
 +                    IntSetting.FF_BGM1X_SFX_VOLUME,
 +                    R.string.ff_bgm1x_sfx_volume,
 +                    0,
@@ -48,4 +52,4 @@ index 044216e..3db3aed 100644
 +            )
              add(
                  SwitchSetting(
-                     BooleanSetting.ENABLE_AUDIO_STRETCHING,
+                     editingSettings,

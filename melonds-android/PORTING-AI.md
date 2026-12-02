@@ -1,4 +1,4 @@
-# melonDS Android (NDS) 이식 안내서 — ff-bgm1x
+# melonDS Android (NDS) 이식 안내서 — ff-audio1x
 
 | 폴더 | 원본 저장소 | 기준 커밋 |
 |---|---|---|

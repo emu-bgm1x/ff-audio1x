@@ -1,4 +1,4 @@
-# melonDS (NDS) 이식 안내서 — ff-bgm1x
+# melonDS (NDS) 이식 안내서 — ff-audio1x
 
 기준: melonDS **1.1** 태그. 기능 설명과 메뉴는 `FEATURES-ko.txt` 를 보세요.
 

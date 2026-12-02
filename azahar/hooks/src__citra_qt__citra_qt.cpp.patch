@@ -1,8 +1,8 @@
 diff --git a/src/citra_qt/citra_qt.cpp b/src/citra_qt/citra_qt.cpp
-index f75e16f..92b2f22 100644
+index f60a108..c5523ba 100644
 --- a/src/citra_qt/citra_qt.cpp
 +++ b/src/citra_qt/citra_qt.cpp
-@@ -43,8 +43,11 @@
+@@ -44,8 +44,11 @@
  #include "citra_qt/applets/swkbd.h"
  #include "citra_qt/bootmanager.h"
  #include "citra_qt/camera/qt_multimedia_camera.h"
@@ -14,9 +14,9 @@ index f75e16f..92b2f22 100644
  #include "citra_qt/compatibility_list.h"
  #include "citra_qt/configuration/config.h"
  #include "citra_qt/configuration/configure_dialog.h"
-@@ -951,6 +954,28 @@ void GMainWindow::InitializeHotkeys() {
-     connect_shortcut(QStringLiteral("Toggle Turbo Mode"),
-                      [&] { GMainWindow::SetTurboEnabled(!GMainWindow::IsTurboEnabled()); });
+@@ -977,6 +980,28 @@ void GMainWindow::InitializeHotkeys() {
+ 
+     connect_shortcut(QStringLiteral("Disable Turbo"), [&] { GMainWindow::SetTurboEnabled(false); });
  
 +    // ff-bgm1x: 메뉴의 체크 항목을 단축키로 켜고 끈다 (설정 저장은 메뉴 항목이 한다)
 +    for (const auto& [hotkey, object] :
@@ -43,7 +43,7 @@ index f75e16f..92b2f22 100644
      connect_shortcut(QStringLiteral("Increase Speed Limit"), [&] { AdjustSpeedLimit(true); });
      connect_shortcut(QStringLiteral("Decrease Speed Limit"), [&] { AdjustSpeedLimit(false); });
  
-@@ -1115,6 +1140,72 @@ void GMainWindow::ConnectWidgetEvents() {
+@@ -1220,6 +1245,72 @@ void GMainWindow::ConnectWidgetEvents() {
  }
  
  void GMainWindow::ConnectMenuEvents() {
@@ -116,7 +116,7 @@ index f75e16f..92b2f22 100644
      const auto connect_menu = [&](QAction* action, const auto& event_fn,
                                    QAction::MenuRole role = QAction::NoRole) {
          action->setMenuRole(role);
-@@ -4037,6 +4128,8 @@ void GMainWindow::closeEvent(QCloseEvent* event) {
+@@ -4301,6 +4392,8 @@ void GMainWindow::closeEvent(QCloseEvent* event) {
          return;
      }
  

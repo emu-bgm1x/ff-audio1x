@@ -1,4 +1,4 @@
-Azahar 2126.2 수정판 (ff-bgm1x) 2026.11.20 - 배속 중에도 BGM 1배속 유지 (3DS)
+Azahar 2127.1 수정판 (ff-audio1x, 예전 이름 ff-bgm1x) 2026.12.02 - 배속 중에도 BGM 1배속 유지 (3DS)
 
 [실행]
   azahar.exe 를 실행하고 게임을 엽니다. (게임은 포함되어 있지 않습니다)
@@ -50,29 +50,29 @@ Azahar 2126.2 수정판 (ff-bgm1x) 2026.11.20 - 배속 중에도 BGM 1배속 유
   - 그 밖의 반복 없는 곡(연출·이벤트·제목·엔딩)과 진화 곡: 원본 그대로 게임 속도
   - 반복 없는 곡이 끝나는 시점 전후 0.75초 안에 다른 곡이 시작되면, 게임이 조각을 이어 붙이는 곡으로 보고
     1배속으로 처리합니다. 이렇게 알아낸 곡은 %APPDATA%\Azahar\config\ff-bgm1x\<타이틀ID>.txt 에 저장됩니다.
+  1배속으로 내는 효과음·BGM 에도 게임이 건 반향(에코) 효과를 같은 값으로 입힙니다.
   메뉴 설정은 레지스트리 HKEY_CURRENT_USER\Software\ff-bgm1x\azahar 에 저장됩니다.
 
 [알려진 제약]
   - 배속 중에는 게임 화면이 소리보다 빨리 진행되므로, 연출 곡이 나오지 않는 짧은 연출에서는
     1배속 효과음·울음소리가 화면보다 늦게 끝날 수 있습니다.
-  - 게임이 효과음에 거는 반향(에코) 효과는 따라 하지 않습니다 (원래 소리만 1배속으로 냅니다).
   - 느린 속도에서는 효과음에 걸린 음색 필터를 따라 하지 않고, 소리 데이터를 여러 번 나눠 받는 긴 소리는
     게임이 다음 데이터를 늦게 넘겨 중간에 끊길 수 있습니다.
   - 오래 켜 두었을 때(18시간) 메모리 사용량이 크게 늘어난 사례가 있습니다.
   - 이어 붙이는 곡을 판단하는 0.75초는 임시 기준이라, 게임에 따라 맞지 않을 수 있습니다.
   - 서명되지 않은 실행 파일이라 Windows 가 실행을 막거나 경고할 수 있습니다.
+  - Azahar 2127.1 은 FFmpeg 7 에 직접 연결되도록 바뀌어, 이 판은 FFmpeg 없이 빌드했습니다.
+    영상 녹화(프레임 덤프)만 쓸 수 없고 소리·게임 실행에는 영향이 없습니다.
 
 [라이선스와 소스]
-  이 프로그램은 Azahar 2126.2 (GNU General Public License v2.0) 를 수정한 것입니다.
-  - licenses\Azahar-GPL-2.0.txt          : Azahar 라이선스 (GPL-2.0)
-  - licenses\Azahar-icons-license.md     : Azahar 에 포함된 아이콘 라이선스
+  이 프로그램은 Azahar 2127.1 을 수정한 것입니다 (저장소 LICENSE.txt 는 GPL-3.0, 소스 파일 머리는 "GPLv2 or any later version").
+  - licenses\Azahar-LICENSE-GPL-3.0.txt  : Azahar 저장소의 LICENSE.txt (GPL-3.0)
+  - licenses\Azahar-GPL-2.0.txt          : Azahar 저장소의 misc/licenses/gplv2.txt (GPL-2.0)
   - licenses\third-party\                : Azahar 에 함께 빌드된 외부 라이브러리 라이선스
   - licenses\msys2-packages\             : 실행 파일에 정적으로 묶인 라이브러리(Qt6, SDL2 등)의 패키지별 라이선스
                                            (PACKAGES.txt 에 패키지 이름, 버전, 라이선스, 홈페이지 목록)
-  - licenses\ffmpeg\                     : 실행 파일에 정적으로 묶은 FFmpeg 6.0 의 라이선스 (GPL-3.0 설정으로 빌드)
-  - source\azahar-2126.2-ff-bgm1x.tar.gz  : 수정한 Azahar 소스 (GitHub emu-bgm1x/azahar 의 main 브랜치, 외부 라이브러리 서브모듈 제외)
-  - source\azahar-2126.2-changes.diff    : Azahar 2126.2 원본 대비 수정 내용
-  - source\ffmpeg-6.0.tar.xz             : 정적으로 묶은 FFmpeg 원본 소스 (ffmpeg.org 공식 배포본, 수정 없음)
-  - source\build_*.sh                    : FFmpeg 와 Azahar 정적 빌드 스크립트 (MSYS2 CLANG64)
-  외부 라이브러리 서브모듈은 Azahar 공식 저장소의 2126.2 태그에서 받을 수 있습니다.
-  https://github.com/azahar-emu/azahar/tree/2126.2
+  - source\azahar-2127.1-ff-audio1x.tar.gz : 수정한 Azahar 소스 (GitHub emu-bgm1x/azahar 의 2127.1 브랜치, 외부 라이브러리 서브모듈 제외)
+  - source\azahar-2127.1-changes.diff    : Azahar 2127.1 원본 대비 수정 내용
+  - source\build_*.sh                    : Azahar 정적 빌드 스크립트 (MSYS2 CLANG64, FFmpeg 없이 빌드)
+  외부 라이브러리 서브모듈은 Azahar 공식 저장소의 2127.1 태그에서 받을 수 있습니다.
+  https://github.com/azahar-emu/azahar/tree/2127.1

@@ -1,4 +1,4 @@
-# mGBA (GBA, GB/GBC) 이식 안내서 — ff-bgm1x
+# mGBA (GBA, GB/GBC) 이식 안내서 — ff-audio1x
 
 기준: mGBA **0.10.5**. 기능 설명과 메뉴는 `FEATURES-ko.txt` 를 보세요.
 

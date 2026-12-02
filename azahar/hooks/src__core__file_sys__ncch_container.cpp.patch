@@ -1,8 +1,8 @@
 diff --git a/src/core/file_sys/ncch_container.cpp b/src/core/file_sys/ncch_container.cpp
-index 666d603..c29da7a 100644
+index 7d59d90..c26233a 100644
 --- a/src/core/file_sys/ncch_container.cpp
 +++ b/src/core/file_sys/ncch_container.cpp
-@@ -236,6 +236,34 @@ Loader::ResultStatus NCCHContainer::LoadHeader() {
+@@ -262,6 +262,34 @@ Loader::ResultStatus NCCHContainer::LoadHeader() {
  
      LOG_DEBUG(Service_FS, "NCCH type: {}", file->GetType().to_string());
  

@@ -1,5 +1,5 @@
-// ff-bgm1x 설정·세이브 옮기기
-// 공식판 에뮬레이터의 설정 파일과 세이브·상태 저장을 ff-bgm1x 수정판이 읽는 곳으로 복사한다.
+// ff-audio1x 설정·세이브 옮기기
+// 공식판 에뮬레이터의 설정 파일과 세이브·상태 저장을 ff-audio1x 수정판이 읽는 곳으로 복사한다.
 // 덮어쓰는 파일은 먼저 받는 쪽의 ff-bgm1x-backup-<시각> 폴더에 백업한다.
 // 빌드: C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe (C# 5)
 using System;
@@ -168,7 +168,7 @@ namespace FfBgm1xMover
             string mod = FindExeDir(modInput, emu.ExePattern);
             if (mod == null)
             {
-                plan.Error = "ff-bgm1x 폴더에서 " + emu.ExePattern + " 를 찾지 못했습니다.";
+                plan.Error = "ff-audio1x(ff-bgm1x) 폴더에서 " + emu.ExePattern + " 를 찾지 못했습니다.";
                 return plan;
             }
             string off = null;
@@ -182,7 +182,7 @@ namespace FfBgm1xMover
                 }
                 if (SamePath(off, mod))
                 {
-                    plan.Error = "공식판 폴더와 ff-bgm1x 폴더가 같습니다.";
+                    plan.Error = "공식판 폴더와 ff-audio1x(ff-bgm1x) 폴더가 같습니다.";
                     return plan;
                 }
             }
@@ -349,7 +349,7 @@ namespace FfBgm1xMover
 
         public MainForm()
         {
-            Text = "ff-bgm1x 설정·세이브 옮기기";
+            Text = "ff-audio1x 설정·세이브 옮기기";
             Font = new Font("Malgun Gothic", 9f);
             AutoScaleMode = AutoScaleMode.Dpi;
             ClientSize = new Size(760, 560);
@@ -376,7 +376,7 @@ namespace FfBgm1xMover
             AddRow(t, "", hint, null);
 
             modBox.Dock = DockStyle.Fill;
-            AddRow(t, "ff-bgm1x 폴더", modBox, BrowseButton(modBox));
+            AddRow(t, "ff-audio1x 폴더", modBox, BrowseButton(modBox));
 
             FlowLayoutPanel opts = new FlowLayoutPanel();
             opts.AutoSize = true;
@@ -407,7 +407,7 @@ namespace FfBgm1xMover
             runButton.Click += delegate { Run(); };
             emuBox.SelectedIndex = 0;
 
-            Log("공식판 에뮬레이터의 설정과 세이브를 ff-bgm1x 판이 읽는 곳으로 복사합니다.");
+            Log("공식판 에뮬레이터의 설정과 세이브를 ff-audio1x(ff-bgm1x) 판이 읽는 곳으로 복사합니다.");
             Log("1) 에뮬레이터를 고르고  2) 두 폴더를 고른 뒤  3) 미리 보기로 확인하고  4) 옮기기를 누르세요.");
             Log("덮어쓰는 파일은 받는 쪽의 ff-bgm1x-backup-<날짜시각> 폴더에 먼저 백업합니다.");
             Log("옮기기 전에 두 에뮬레이터를 모두 닫아 주세요.");
@@ -454,7 +454,10 @@ namespace FfBgm1xMover
             try { cands.AddRange(Directory.GetDirectories(baseDir)); } catch { }
             foreach (string c in cands)
             {
-                if (Path.GetFileName(c.TrimEnd('\\')).IndexOf("ff-bgm1x", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                // 수정판 폴더 이름: ff-audio1x-... (2026.12 부터) 또는 예전 ff-bgm1x-...
+                string folder = Path.GetFileName(c.TrimEnd('\\'));
+                if (folder.IndexOf("ff-audio1x", StringComparison.OrdinalIgnoreCase) < 0 &&
+                    folder.IndexOf("ff-bgm1x", StringComparison.OrdinalIgnoreCase) < 0) continue;
                 if (Planner.FindExeDir(c, emu.ExePattern) != null) { modBox.Text = c; break; }
             }
         }

@@ -1,8 +1,8 @@
 diff --git a/src/android/app/src/main/AndroidManifest.xml b/src/android/app/src/main/AndroidManifest.xml
-index 022a4f6..64b7003 100644
+index f24d5a9..b75a5b5 100644
 --- a/src/android/app/src/main/AndroidManifest.xml
 +++ b/src/android/app/src/main/AndroidManifest.xml
-@@ -35,7 +35,7 @@
+@@ -36,7 +36,7 @@
  
      <application
          android:name="org.citra.citra_emu.CitraApplication"
@@ -11,7 +11,7 @@ index 022a4f6..64b7003 100644
          android:icon="@mipmap/ic_launcher"
          android:appCategory="game"
          android:allowBackup="false"
-@@ -81,6 +81,13 @@
+@@ -82,6 +82,13 @@
  
          </activity>
  

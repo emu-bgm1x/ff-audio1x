@@ -1,4 +1,4 @@
-# LibretroDroid — ff-bgm1x
+# LibretroDroid — ff-audio1x
 
 기준: Swordfish90/LibretroDroid 커밋 `8835c30`. Lemuroid(GBA) 판의 일부입니다.
 구조·끼우는 지점·순서·확인 방법은 **`lemuroid/PORTING-AI.md`** 에 함께 있습니다.

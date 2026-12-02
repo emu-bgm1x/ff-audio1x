@@ -1,8 +1,8 @@
 diff --git a/src/android/app/src/main/java/org/citra/citra_emu/activities/EmulationActivity.kt b/src/android/app/src/main/java/org/citra/citra_emu/activities/EmulationActivity.kt
-index 108fd3c..557b0e9 100644
+index 09593c9..e9a2c5d 100644
 --- a/src/android/app/src/main/java/org/citra/citra_emu/activities/EmulationActivity.kt
 +++ b/src/android/app/src/main/java/org/citra/citra_emu/activities/EmulationActivity.kt
-@@ -354,7 +354,8 @@ class EmulationActivity : AppCompatActivity() {
+@@ -408,7 +408,8 @@ class EmulationActivity : AppCompatActivity() {
              return false
          }
  
@@ -12,8 +12,8 @@ index 108fd3c..557b0e9 100644
              return super.dispatchKeyEvent(event)
          }
  
-@@ -614,6 +615,13 @@ class EmulationActivity : AppCompatActivity() {
-         return true
+@@ -461,6 +462,13 @@ class EmulationActivity : AppCompatActivity() {
+         return gamepadEventHandler.handleMotionEvent(event)
      }
  
 +    // ff-bgm1x: 스킨 zip 고르기. 화면(조각)이 아니라 액티비티에 두어, 고르기 화면이 다른 방향으로 열려 돌아오며

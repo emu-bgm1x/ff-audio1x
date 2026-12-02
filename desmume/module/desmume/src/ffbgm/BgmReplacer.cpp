@@ -351,10 +351,14 @@ void BgmReplacer::indexCart()
         if (it == rom + romlen) break;
         const u8* sdat = it;
         it += 4;
-        const u32 left = (u32)(rom + romlen - sdat);
-        if (left < 0x40) break;
-        const u32 symbOff = rd32(sdat + 0x10), symbSize = rd32(sdat + 0x14);
-        const u32 infoOff = rd32(sdat + 0x18), fatOff = rd32(sdat + 0x20);
+        // 위치 계산은 64비트로 하고, SDAT 머리에 적힌 크기 안에서만 읽는다 (목록의 빈 칸에 0xFFFFFFFF 같은 값을 넣은
+        // 롬에서 32비트 덧셈이 넘쳐 검사를 통과하고 롬 밖을 읽던 문제)
+        const u64 romLeft = (u64)(rom + romlen - sdat);
+        if (romLeft < 0x40) break;
+        const u64 left = std::min<u64>(romLeft, rd32(sdat + 8));
+        if (left < 0x40) continue;
+        const u64 symbOff = rd32(sdat + 0x10), symbSize = rd32(sdat + 0x14);
+        const u64 infoOff = rd32(sdat + 0x18), fatOff = rd32(sdat + 0x20);
         // 압축 데이터 안에서 우연히 같은 글자가 나온 곳은 건너뛴다
         if (infoOff + 0x40 > left || fatOff + 0x10 > left || memcmp(sdat + infoOff, "INFO", 4) != 0)
             continue;
@@ -402,7 +406,7 @@ void BgmReplacer::indexCart()
                     if (no && symbOff + no < left)
                     {
                         const char* s = (const char*)symb + no;
-                        si.name.assign(s, strnlen(s, std::min<u32>(64, left - symbOff - no)));
+                        si.name.assign(s, strnlen(s, (u32)std::min<u64>(64, left - symbOff - no)));
                     }
                 }
             }

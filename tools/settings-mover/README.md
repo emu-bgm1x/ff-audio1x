@@ -1,12 +1,12 @@
-# ff-bgm1x 설정·세이브 옮기기 (Windows)
+# ff-audio1x 설정·세이브 옮기기 (Windows)
 
-공식판 에뮬레이터의 **설정 파일**과 **세이브·상태 저장**을 ff-bgm1x 수정판이 읽는 곳으로 복사하는 프로그램입니다.
-실행 파일 `ff-bgm1x-settings-mover.exe` 는 [Releases](../../../../releases) 에 있습니다 (설치 없음, .NET Framework 4).
+공식판 에뮬레이터의 **설정 파일**과 **세이브·상태 저장**을 ff-audio1x 수정판이 읽는 곳으로 복사하는 프로그램입니다.
+실행 파일 `ff-audio1x-settings-mover.exe` 는 [Releases](../../../../releases) 에 있습니다 (설치 없음, .NET Framework 4).
 
 ## 쓰는 순서
 
 1. 에뮬레이터를 고릅니다 (mGBA, VBA-M, melonDS, DeSmuME, Azahar).
-2. 공식판 폴더와 ff-bgm1x 폴더를 고릅니다. exe 를 ff-bgm1x 폴더들 옆에 두면 ff-bgm1x 폴더는 자동으로 채워집니다.
+2. 공식판 폴더와 ff-audio1x 폴더를 고릅니다. exe 를 수정판 폴더들(ff-audio1x-… 또는 예전 ff-bgm1x-…) 옆에 두면 자동으로 채워집니다.
 3. "설정", "세이브·상태 저장" 중 옮길 것을 고릅니다.
 4. "미리 보기" 로 무엇을 어디서 어디로 복사하는지 확인합니다.
 5. "옮기기" 를 누릅니다. 받는 쪽에 같은 파일이 있으면 먼저 `ff-bgm1x-backup-<날짜시각>` 폴더에 백업합니다.
@@ -29,12 +29,12 @@
 ## 빌드
 
 ```
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /codepage:65001 /out:ff-bgm1x-settings-mover.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll Mover.cs
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /codepage:65001 /out:ff-audio1x-settings-mover.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll Mover.cs
 ```
 
 ---
 
 **English.** A small Windows tool that copies the settings file and save/savestate folders of an official emulator
-install (mGBA, VBA-M, melonDS, DeSmuME, Azahar) to where the ff-bgm1x build reads them. Existing files are backed up
+install (mGBA, VBA-M, melonDS, DeSmuME, Azahar) to where the ff-audio1x build reads them. Existing files are backed up
 first to `ff-bgm1x-backup-<timestamp>`. Saves stored next to the ROM, or in absolute paths, are already shared and are
 not copied. The UI is in Korean. Prebuilt exe in Releases; build with the command above.

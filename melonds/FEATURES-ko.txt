@@ -1,4 +1,4 @@
-melonDS 1.1 수정판 (ff-bgm1x) 2026.11.20 - 배속 중에도 BGM 1배속 유지
+melonDS 1.1 수정판 (ff-audio1x, 예전 이름 ff-bgm1x) 2026.12.02 - 배속 중에도 BGM 1배속 유지
 
 [실행]
   melonDS.exe 를 실행하고 File -> Open ROM 으로 ROM 을 엽니다. (ROM 은 포함되어 있지 않습니다)
@@ -87,6 +87,6 @@ melonDS 1.1 수정판 (ff-bgm1x) 2026.11.20 - 배속 중에도 BGM 1배속 유�
   - licenses\melonDS-GPL-3.0.txt          : melonDS 라이선스 (GPL-3.0)
   - licenses\third-party\*.txt            : 실행 파일에 함께 묶인 라이브러리(Qt6, SDL2 등)와
                                             melonDS 소스에 포함된 서드파티 구성요소의 라이선스
-  - source\melonDS-1.1-ff-bgm1x.tar.gz     : 이 프로그램의 소스 (수정한 melonDS 전체, GitHub emu-bgm1x/melonDS 의 bgm 브랜치)
+  - source\melonDS-1.1-ff-audio1x.tar.gz  : 이 프로그램의 소스 (수정한 melonDS 전체, GitHub emu-bgm1x/melonDS 의 bgm 브랜치)
   - source\melonDS-1.1-changes.diff       : melonDS 1.1 (커밋 b86390e) 대비 수정 내용
   빌드 방법은 공식 melonDS 의 Windows 빌드와 같습니다 (MSYS2 UCRT64, vcpkg, 프리셋 release-mingw-x86_64).

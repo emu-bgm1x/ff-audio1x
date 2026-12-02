@@ -1,5 +1,5 @@
 diff --git a/src/core/hle/service/cam/y2r_u.cpp b/src/core/hle/service/cam/y2r_u.cpp
-index cd2d90a..37c63a0 100644
+index 380d0ce..b6aef5b 100644
 --- a/src/core/hle/service/cam/y2r_u.cpp
 +++ b/src/core/hle/service/cam/y2r_u.cpp
 @@ -4,6 +4,7 @@

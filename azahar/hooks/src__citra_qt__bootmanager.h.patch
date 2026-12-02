@@ -1,5 +1,5 @@
 diff --git a/src/citra_qt/bootmanager.h b/src/citra_qt/bootmanager.h
-index 9bd922e..d4f9bfa 100644
+index e3ab7ba..dc5d516 100644
 --- a/src/citra_qt/bootmanager.h
 +++ b/src/citra_qt/bootmanager.h
 @@ -4,6 +4,7 @@

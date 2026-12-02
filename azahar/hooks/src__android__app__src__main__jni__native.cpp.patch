@@ -1,8 +1,8 @@
 diff --git a/src/android/app/src/main/jni/native.cpp b/src/android/app/src/main/jni/native.cpp
-index fd52ce0..66a1edc 100644
+index c6877bf..24ec5b7 100644
 --- a/src/android/app/src/main/jni/native.cpp
 +++ b/src/android/app/src/main/jni/native.cpp
-@@ -15,6 +15,7 @@
+@@ -16,6 +16,7 @@
  
  #include <core/hle/service/cfg/cfg.h>
  #include "audio_core/dsp_interface.h"
@@ -10,7 +10,7 @@ index fd52ce0..66a1edc 100644
  #include "common/arch.h"
  
  #if CITRA_ARCH(arm64)
-@@ -78,6 +79,43 @@ namespace {
+@@ -80,6 +81,43 @@ namespace {
  ANativeWindow* s_surface;
  ANativeWindow* s_secondary_surface;
  
@@ -54,15 +54,15 @@ index fd52ce0..66a1edc 100644
  enum class CompressionStatus : jint {
      Success = 0,
      Compress_Unsupported = 1,
-@@ -287,6 +325,7 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
+@@ -299,6 +337,7 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
  
      // Forces a config reload on game boot, if the user changed settings in the UI
-     Config{};
+     Config game_config(program_id);
 +    ApplyFfLayoutOverride();
-     // Replace with game-specific settings
-     u64 program_id{};
-     FileUtil::SetCurrentRomPath(filepath);
-@@ -379,6 +418,10 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
+     system.ApplySettings();
+     Settings::LogSettings();
+ 
+@@ -427,6 +466,10 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
              SCOPE_EXIT({ Settings::values.volume = volume; });
              Settings::values.volume = 0;
  
@@ -73,7 +73,7 @@ index fd52ce0..66a1edc 100644
              std::unique_lock pause_lock{paused_mutex};
              running_cv.wait(pause_lock, [] { return !pause_emulation || stop_run; });
              window->PollEvents();
-@@ -540,6 +583,24 @@ void Java_org_citra_citra_1emu_NativeLibrary_notifyOrientationChange([[maybe_unu
+@@ -576,6 +619,24 @@ void Java_org_citra_citra_1emu_NativeLibrary_notifyOrientationChange([[maybe_unu
                                                                       jint rotation,
                                                                       jboolean portrait) {
      Settings::values.layout_option = static_cast<Settings::LayoutOption>(layout_option);
@@ -98,11 +98,11 @@ index fd52ce0..66a1edc 100644
  }
  void Java_org_citra_citra_1emu_NativeLibrary_updateFramebuffer([[maybe_unused]] JNIEnv* env,
                                                                 [[maybe_unused]] jobject obj,
-@@ -1009,6 +1070,7 @@ void Java_org_citra_citra_1emu_NativeLibrary_logUserDirectory(JNIEnv* env,
- void Java_org_citra_citra_1emu_NativeLibrary_reloadSettings([[maybe_unused]] JNIEnv* env,
-                                                             [[maybe_unused]] jobject obj) {
-     Config{};
+@@ -1019,6 +1080,7 @@ void Java_org_citra_citra_1emu_NativeLibrary_reloadSettings([[maybe_unused]] JNI
+         system.GetAppLoader().ReadProgramId(program_id);
+     }
+     Config cfg(program_id);
 +    ApplyFfLayoutOverride();
-     Core::System& system{Core::System::GetInstance()};
+     // Load game-specific settings overlay (if a game is running)
  
-     // Replace with game-specific settings
+     if (multiplayer) {

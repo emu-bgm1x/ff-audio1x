@@ -82,10 +82,14 @@ void SoundCatalog::index(const u8* r, u32 len, bool keep)
         if (it == rom + romlen) break;
         const u8* sd = it;
         it += 4;
-        const u32 left = (u32)(rom + romlen - sd);
-        if (left < 0x40) break;
-        const u32 symbOff = rd32(sd + 0x10), symbSize = rd32(sd + 0x14);
-        const u32 infoOff = rd32(sd + 0x18), fatOff = rd32(sd + 0x20);
+        // 위치 계산은 64비트로 하고, SDAT 머리에 적힌 크기 안에서만 읽는다 (목록의 빈 칸에 0xFFFFFFFF 같은 값을 넣은
+        // 롬에서 32비트 덧셈이 넘쳐 검사를 통과하고 롬 밖을 읽던 문제)
+        const u64 romLeft = (u64)(rom + romlen - sd);
+        if (romLeft < 0x40) break;
+        const u64 left = std::min<u64>(romLeft, rd32(sd + 8));
+        if (left < 0x40) continue;
+        const u64 symbOff = rd32(sd + 0x10), symbSize = rd32(sd + 0x14);
+        const u64 infoOff = rd32(sd + 0x18), fatOff = rd32(sd + 0x20);
         // 압축 데이터 안에서 우연히 같은 글자가 나온 곳은 건너뛴다
         if (infoOff + 0x40 > left || fatOff + 0x10 > left || memcmp(sd + infoOff, "INFO", 4) != 0) continue;
         const u8* info = sd + infoOff;
@@ -125,7 +129,7 @@ void SoundCatalog::index(const u8* r, u32 len, bool keep)
             const u32 rec = rd32(symb + 8 + 4 * k);
             if (!rec || symbOff + rec + 4 > left || i >= rd32(symb + rec)) return {};
             if (symbOff + rec + 4 + stride * (i + 1) > left) return {};
-            return readName(symb, left - symbOff, rd32(symb + rec + 4 + stride * i));
+            return readName(symb, (u32)(left - symbOff), rd32(symb + rec + 4 + stride * i));
         };
 
         // 시퀀스
@@ -166,7 +170,7 @@ void SoundCatalog::index(const u8* r, u32 len, bool keep)
             const u8* sub = nullptr;
             if (symb && arcSymRec && symbOff + arcSymRec + 4 + 8 * (i + 1) <= left && i < rd32(symb + arcSymRec))
             {
-                a.name = readName(symb, left - symbOff, rd32(symb + arcSymRec + 4 + 8 * i));
+                a.name = readName(symb, (u32)(left - symbOff), rd32(symb + arcSymRec + 4 + 8 * i));
                 const u32 subOff = rd32(symb + arcSymRec + 4 + 8 * i + 4);
                 if (subOff && symbOff + subOff + 4 <= left) sub = symb + subOff;
             }
@@ -179,7 +183,7 @@ void SoundCatalog::index(const u8* r, u32 len, bool keep)
                 s.bank = rd16(r + 4);
                 s.volume = r[6];
                 if (sub && j < rd32(sub) && (u32)(sub - symb) + 4 + 4 * (j + 1) <= left - symbOff)
-                    s.name = readName(symb, left - symbOff, rd32(sub + 4 + 4 * j));
+                    s.name = readName(symb, (u32)(left - symbOff), rd32(sub + 4 + 4 * j));
             }
             const u32 headLen = std::min(kSsarHead, a.fileSize - a.dataOff);
             if (headLen >= 8) ssarByHead.emplace(CRC32(f + a.dataOff, (int)headLen), std::make_pair(sdatNo, (int)i));

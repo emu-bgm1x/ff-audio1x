@@ -1,5 +1,5 @@
 diff --git a/src/audio_core/hle/source.h b/src/audio_core/hle/source.h
-index 1223f68..cb35b13 100755
+index ea58ab6..69e85ea 100755
 --- a/src/audio_core/hle/source.h
 +++ b/src/audio_core/hle/source.h
 @@ -69,6 +69,14 @@ public:

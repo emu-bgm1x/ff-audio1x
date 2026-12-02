@@ -1,4 +1,4 @@
-# VBA-M (GBA, GB/GBC) 이식 안내서 — ff-bgm1x
+# VBA-M (GBA, GB/GBC) 이식 안내서 — ff-audio1x
 
 기준: VisualBoyAdvance-M **2.2.3** (태그 `v2.2.3`, 커밋 `48ed03b`). 기능 설명과 메뉴는 `FEATURES-ko.txt` 를 보세요.
 mGBA 판(`mgba/`)과 같은 재생기 코드를 VBA-M 의 wx 프런트엔드에 연결한 것입니다.

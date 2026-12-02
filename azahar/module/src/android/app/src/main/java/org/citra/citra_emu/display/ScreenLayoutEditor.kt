@@ -1440,7 +1440,7 @@ class ScreenLayoutEditor(
             ButtonType.TRIGGER_L, ButtonType.TRIGGER_R, ButtonType.BUTTON_ZL, ButtonType.BUTTON_ZR,
             ButtonType.BUTTON_START, ButtonType.BUTTON_SELECT, ButtonType.DPAD_UP, ButtonType.STICK_LEFT,
             ButtonType.STICK_C, ButtonType.BUTTON_HOME, ButtonType.BUTTON_SWAP, ButtonType.BUTTON_TURBO,
-            org.citra.citra_emu.features.hotkeys.Hotkey.COMBO_BUTTON.button, ButtonType.BUTTON_MENU,
+            org.citra.citra_emu.features.input.Hotkey.COMBO_BUTTON.button, ButtonType.BUTTON_MENU,
         )
 
         private val BASE_DUPLICATES = setOf(

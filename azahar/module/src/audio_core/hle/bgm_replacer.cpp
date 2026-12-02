@@ -158,7 +158,7 @@ void BgmReplacer::Reset() {
         std::string title;
         auto& loader = Core::System::GetInstance().GetAppLoader();
         if (loader.ReadProgramId(program_id) == Loader::ResultStatus::Success) {
-            loader.ReadTitle(title);
+            loader.ReadTitle(title, false);  // 2127: 기본 데이터 제목 (2126.2 와 같은 동작)
             catalog.SetGame(program_id, title);
         }
     }
@@ -1245,6 +1245,12 @@ void BgmReplacer::UpdateMixerVolumes(const std::array<float, 3>& volumes) {
     mixer_volume = volumes;
 }
 
+void BgmReplacer::UpdateDelayEffect(std::size_t index, bool enable, u32 samples, float g, float a, float b) {
+    LOG_INFO(Audio_DSP, "ff-bgm1x: 믹스 {} 메아리 {} (샘플 {}, g {} a {} b {}) -> 1배속 소리에도 입힘", index + 1,
+             enable ? "켜짐" : "꺼짐", samples, g, a, b);
+    sfx_mirror.SetDelay(index, enable, samples, g, a, b);
+}
+
 int BgmReplacer::MirrorBegin(std::size_t source_id) {
     if (Diag()) {
         LOG_INFO(Audio_DSP, "ff-diag begin src={} enabled={} voices1x={} limit={}", source_id, enabled.load(),
@@ -1287,10 +1293,8 @@ void BgmReplacer::Mix(s16* buffer, std::size_t frames, u32 sample_rate) {
         MixPreview(buffer, frames, sample_rate);  // 분류 창의 재생 (일시정지 중에도)
     }
     if (!enabled || !emulation_running) return;
-    sfx_mirror.Mix(buffer, frames, sample_rate, sfx_volume);  // 효과음 (게임 출력을 1배속으로)
-    std::lock_guard lock(mutex);
     if (sample_rate == 0) return;
-    if (playbacks.empty()) return;
+    std::lock_guard lock(mutex);
 
     // 끝까지 재생 중인 팡파레가 있으면 다른 곡은 기다렸다가, 끝나면 게임이 재생 중인 위치로 맞춘다
     bool holding = false;
@@ -1315,33 +1319,45 @@ void BgmReplacer::Mix(s16* buffer, std::size_t frames, u32 sample_rate) {
         }
     }
 
+    bool any = false;
     for (auto& [file, p] : playbacks) {
         if (p.finished || p.waiting) continue;
         const StreamFile& f = files[file];
-        // 채널별 좌우 게인: 원본 음성 gain x 믹서 볼륨 (스테레오 다운믹스: 앞+뒤)
-        std::vector<float> gl(f.channels, 0.0f), gr(f.channels, 0.0f);
+        // 채널별 믹스 0·1·2 의 좌우 게인: 원본 음성 gain x 믹서 볼륨 (스테레오 다운믹스: 앞+뒤).
+        // 믹스를 나눠 두어 게임이 믹스 1·2 에 건 메아리를 1배속 쪽에서도 입힌다
+        p.gains.assign(f.channels, {});
         for (const Binding& b : bindings) {
             if (b.file != file || b.channel >= f.channels) continue;
-            float l = 0, r = 0;
             for (int m = 0; m < 3; ++m) {
-                l += mixer_volume[m] * (b.gain[m][0] + b.gain[m][2]);
-                r += mixer_volume[m] * (b.gain[m][1] + b.gain[m][3]);
+                // 소리 분류 창에서 정한 볼륨도 곱한다
+                p.gains[b.channel][m][0] = mixer_volume[m] * (b.gain[m][0] + b.gain[m][2]) * f.user_gain;
+                p.gains[b.channel][m][1] = mixer_volume[m] * (b.gain[m][1] + b.gain[m][3]) * f.user_gain;
             }
-            gl[b.channel] = l * f.user_gain;  // 소리 분류 창에서 정한 볼륨
-            gr[b.channel] = r * f.user_gain;
         }
         // 게임이 놓아 준 뒤 끝까지 재생하는 곡은 마지막 볼륨을 유지한다
-        if (p.hold_to_end && !p.last_gl.empty()) {
-            gl = p.last_gl;
-            gr = p.last_gr;
+        if (p.hold_to_end && !p.last_gains.empty()) {
+            p.gains = p.last_gains;
         } else {
-            p.last_gl = gl;
-            p.last_gr = gr;
+            p.last_gains = p.gains;
         }
-        const double step = static_cast<double>(f.sample_rate) / sample_rate;
+        any = true;
+    }
+
+    // 효과음과 같은 블록에 BGM 을 더해, 메아리를 입힌 뒤 오디오 장치 샘플레이트로 낸다
+    static const SfxMirror::BlockSource no_bgm;
+    const SfxMirror::BlockSource bgm = [this](SfxMirror::MixBlock& acc) { RenderBgmBlockLocked(acc); };
+    sfx_mirror.Mix(buffer, frames, sample_rate, sfx_volume, any ? bgm : no_bgm);
+}
+
+void BgmReplacer::RenderBgmBlockLocked(SfxMirror::MixBlock& acc) {
+    for (auto& [file, p] : playbacks) {
+        if (p.finished || p.waiting) continue;
+        const StreamFile& f = files[file];
+        if (p.gains.size() < f.channels) continue;
+        const double step = static_cast<double>(f.sample_rate) / native_sample_rate;
         const bool loops = f.loop && f.loop_end > f.loop_start && f.loop_end <= f.frames;
         const u32 end = loops ? f.loop_end : f.frames;
-        for (std::size_t i = 0; i < frames; ++i) {
+        for (std::size_t i = 0; i < samples_per_frame; ++i) {
             if (p.position >= end) {
                 if (loops) {
                     p.position = f.loop_start + std::fmod(p.position - end,
@@ -1357,16 +1373,13 @@ void BgmReplacer::Mix(s16* buffer, std::size_t frames, u32 sample_rate) {
             const float frac = static_cast<float>(p.position - idx);
             std::size_t next = idx + 1;
             if (next >= end) next = loops ? f.loop_start : idx;
-            float l = 0, r = 0;
             for (u32 c = 0; c < f.channels; ++c) {
                 const float s = p.pcm[c][idx] + (p.pcm[c][next] - p.pcm[c][idx]) * frac;
-                l += s * gl[c];
-                r += s * gr[c];
+                for (std::size_t m = 0; m < SfxMirror::kMixes; ++m) {
+                    acc[m][i][0] += s * p.gains[c][m][0];
+                    acc[m][i][1] += s * p.gains[c][m][1];
+                }
             }
-            const s32 ol = buffer[i * 2] + static_cast<s32>(l);
-            const s32 or_ = buffer[i * 2 + 1] + static_cast<s32>(r);
-            buffer[i * 2] = static_cast<s16>(std::clamp(ol, -32768, 32767));
-            buffer[i * 2 + 1] = static_cast<s16>(std::clamp(or_, -32768, 32767));
             p.position += step;
         }
     }

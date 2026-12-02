@@ -1,4 +1,4 @@
-# Gambatte libretro (안드로이드 Lemuroid 의 GB/GBC) 이식 안내서 — ff-bgm1x
+# Gambatte libretro (안드로이드 Lemuroid 의 GB/GBC) 이식 안내서 — ff-audio1x
 
 기준: libretro/gambatte-libretro 커밋 **`b752252`** (Lemuroid 1.17.0 에 들어 있는 Gambatte 코어가 보고하는 버전 `v0.5.0-netlink b752252`).
 앱 쪽은 `lemuroid/PORTING-AI.md` 를 보세요.

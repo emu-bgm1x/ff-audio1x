@@ -1,5 +1,5 @@
 diff --git a/src/audio_core/hle/aac_decoder.cpp b/src/audio_core/hle/aac_decoder.cpp
-index 33682a9..555a1b9 100644
+index 78de8de..8178e5e 100644
 --- a/src/audio_core/hle/aac_decoder.cpp
 +++ b/src/audio_core/hle/aac_decoder.cpp
 @@ -4,6 +4,7 @@

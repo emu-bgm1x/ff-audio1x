@@ -1,8 +1,8 @@
 diff --git a/src/android/app/src/main/jni/default_ini.h b/src/android/app/src/main/jni/default_ini.h
-index 9422927..7203383 100644
+index 7373721..7292195 100644
 --- a/src/android/app/src/main/jni/default_ini.h
 +++ b/src/android/app/src/main/jni/default_ini.h
-@@ -428,6 +428,22 @@ static const char* android_config_default_file_content = (BOOST_HANA_STRING(R"(
+@@ -476,6 +476,22 @@ static const char* android_config_default_file_content = (BOOST_HANA_STRING(R"(
  # 0 (default): No, 1: Yes
  )") DECLARE_KEY(simulate_headphones_plugged) BOOST_HANA_STRING(R"(
  

@@ -1,16 +1,16 @@
 diff --git a/src/android/app/src/main/java/org/citra/citra_emu/display/ScreenAdjustmentUtil.kt b/src/android/app/src/main/java/org/citra/citra_emu/display/ScreenAdjustmentUtil.kt
-index c7fb0d3..ebda6c0 100644
+index 681afff..4ce8adc 100644
 --- a/src/android/app/src/main/java/org/citra/citra_emu/display/ScreenAdjustmentUtil.kt
 +++ b/src/android/app/src/main/java/org/citra/citra_emu/display/ScreenAdjustmentUtil.kt
-@@ -71,6 +71,45 @@ class ScreenAdjustmentUtil(
+@@ -78,6 +78,45 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
          NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
      }
  
 +    // ff-bgm1x: 화면 배치 편집기용. 지금 저장된 사용자 배치 (x, y, 너비, 높이) 를 위·아래 화면 순서로 돌려준다
 +    fun customLayout(portrait: Boolean): Pair<IntArray, IntArray> {
 +        val s = customLayoutSettings(portrait)
-+        return intArrayOf(s[0].int, s[1].int, s[2].int, s[3].int) to
-+            intArrayOf(s[4].int, s[5].int, s[6].int, s[7].int)
++        val v = s.map { CitraSettings.activeSettings.get(it) }
++        return intArrayOf(v[0], v[1], v[2], v[3]) to intArrayOf(v[4], v[5], v[6], v[7])
 +    }
 +
 +    // ff-bgm1x: 편집기에서 정한 사용자 배치를 저장하고, 배치를 '사용자 지정' 으로 바꿔 바로 적용한다
@@ -18,8 +18,8 @@ index c7fb0d3..ebda6c0 100644
 +        val s = customLayoutSettings(portrait)
 +        val values = top + bottom
 +        for (i in s.indices) {
-+            s[i].int = values[i].coerceAtLeast(0)
-+            settings.saveSetting(s[i], SettingsFile.FILE_NAME_CONFIG)
++            CitraSettings.activeSettings.setByCurrentState(s[i], values[i].coerceAtLeast(0))
++            SettingsFile.saveSetting(s[i], CitraSettings.activeSettings)
 +        }
 +        if (portrait) {
 +            changePortraitOrientation(PortraitScreenLayout.CUSTOM_PORTRAIT_LAYOUT.int)
@@ -46,5 +46,5 @@ index c7fb0d3..ebda6c0 100644
 +        }
 +
      fun changeSecondaryOrientation(layoutOption: Int) {
-         IntSetting.SECONDARY_DISPLAY_LAYOUT.int = layoutOption
-         settings.saveSetting(IntSetting.SECONDARY_DISPLAY_LAYOUT, SettingsFile.FILE_NAME_CONFIG)
+         CitraSettings.activeSettings.setByCurrentState(
+             IntSetting.SECONDARY_DISPLAY_LAYOUT,

@@ -1,8 +1,8 @@
 diff --git a/src/common/settings.h b/src/common/settings.h
-index c83f322..59b8353 100644
+index 2e040e4..06fff9d 100644
 --- a/src/common/settings.h
 +++ b/src/common/settings.h
-@@ -710,8 +710,16 @@ static inline void ResetTemporaryFrameLimit() {
+@@ -756,8 +756,16 @@ static inline void ResetTemporaryFrameLimit() {
      is_temporary_frame_limit = false;
      temporary_frame_limit = 0;
  }

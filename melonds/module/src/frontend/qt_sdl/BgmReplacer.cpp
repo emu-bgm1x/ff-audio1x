@@ -303,9 +303,20 @@ void BgmReplacer::indexCart()
     NDS* nds = inst->nds;
     const auto* cart = nds ? nds->NDSCartSlot.GetCart() : nullptr;
     const u32 checksum = cart ? cart->Checksum() : 0;
-    if (cartIndexed && checksum == cartChecksum) return;
+    // 같은 게임인지: 실행 코드 체크섬은 데이터만 바꾼 개조 롬과 원본이 같을 수 있어 롬 길이와 파일 목록(FAT)도 본다
+    const u32 romLen = cart ? cart->GetROMLength() : 0;
+    u32 fatCrc = 0;
+    if (cart && romLen >= 0x200)
+    {
+        const u8* r = cart->GetROM();
+        const u32 fatOff = rd32(r + 0x48), fatLen = rd32(r + 0x4C);
+        if ((u64)fatOff + fatLen <= romLen) fatCrc = CRC32(r + fatOff, (int)fatLen);
+    }
+    if (cartIndexed && checksum == cartChecksum && romLen == cartRomLen && fatCrc == cartFatCrc) return;
     cartIndexed = true;
     cartChecksum = checksum;
+    cartRomLen = romLen;
+    cartFatCrc = fatCrc;
     oldCmdLayout = false;
     seqIndex.clear();
     groupIsMusic.clear();
@@ -335,10 +346,14 @@ void BgmReplacer::indexCart()
         if (it == rom + romlen) break;
         const u8* sdat = it;
         it += 4;
-        const u32 left = (u32)(rom + romlen - sdat);
-        if (left < 0x40) break;
-        const u32 symbOff = rd32(sdat + 0x10), symbSize = rd32(sdat + 0x14);
-        const u32 infoOff = rd32(sdat + 0x18), fatOff = rd32(sdat + 0x20);
+        // 위치 계산은 64비트로 하고, SDAT 머리에 적힌 크기 안에서만 읽는다 (목록의 빈 칸에 0xFFFFFFFF 같은 값을 넣은
+        // 롬에서 32비트 덧셈이 넘쳐 검사를 통과하고 롬 밖을 읽던 문제)
+        const u64 romLeft = (u64)(rom + romlen - sdat);
+        if (romLeft < 0x40) break;
+        const u64 left = std::min<u64>(romLeft, rd32(sdat + 8));
+        if (left < 0x40) continue;
+        const u64 symbOff = rd32(sdat + 0x10), symbSize = rd32(sdat + 0x14);
+        const u64 infoOff = rd32(sdat + 0x18), fatOff = rd32(sdat + 0x20);
         // 압축 데이터 안에서 우연히 같은 글자가 나온 곳은 건너뛴다
         if (infoOff + 0x40 > left || fatOff + 0x10 > left || memcmp(sdat + infoOff, "INFO", 4) != 0)
             continue;
@@ -386,7 +401,7 @@ void BgmReplacer::indexCart()
                     if (no && symbOff + no < left)
                     {
                         const char* s = (const char*)symb + no;
-                        si.name.assign(s, strnlen(s, std::min<u32>(64, left - symbOff - no)));
+                        si.name.assign(s, strnlen(s, (u32)std::min<u64>(64, left - symbOff - no)));
                     }
                 }
             }
@@ -1209,6 +1224,21 @@ void BgmReplacer::diag(const char* fmt, ...)
     fflush(f);
 }
 
+bool BgmReplacer::cartChanged(NDS* nds)
+{
+    const auto* cart = nds->NDSCartSlot.GetCart();
+    const u8* rom = cart ? cart->GetROM() : nullptr;
+    const u32 len = cart ? cart->GetROMLength() : 0;
+    std::array<u8, 0x200> head{};
+    if (rom && len >= head.size()) memcpy(head.data(), rom, head.size());
+    const bool changed = cart != lastCart || rom != lastRom || len != lastRomLen || head != lastHeader;
+    lastCart = cart;
+    lastRom = rom;
+    lastRomLen = len;
+    lastHeader = head;
+    return changed;
+}
+
 void BgmReplacer::afterMainFrame()
 {
     NDS* nds = inst->nds;
@@ -1219,9 +1249,10 @@ void BgmReplacer::afterMainFrame()
 
     // 게임 교체, 리셋, 상태 불러오기: 추적하던 내용이 맞지 않게 되므로 처음부터 다시 본다
     const u32 frame = nds->NumFrames;
-    if (nds != lastNds || frame < lastFrame || frame > lastFrame + 1 || forceReset)
+    const bool newCart = cartChanged(nds);  // 같은 창에서 다른 롬을 열었을 때
+    if (nds != lastNds || newCart || frame < lastFrame || frame > lastFrame + 1 || forceReset)
     {
-        const bool sameGame = nds == lastNds;
+        const bool sameGame = nds == lastNds && !newCart;
         const bool keep = stateLoaded && sameGame && enabled && nds->ConsoleType == 0;
         forceReset = false;
         stateLoaded = false;

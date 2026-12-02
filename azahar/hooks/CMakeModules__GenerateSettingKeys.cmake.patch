@@ -1,11 +1,11 @@
 diff --git a/CMakeModules/GenerateSettingKeys.cmake b/CMakeModules/GenerateSettingKeys.cmake
-index f75bfe5..75d17e2 100644
+index 7d5af03..80bc3aa 100644
 --- a/CMakeModules/GenerateSettingKeys.cmake
 +++ b/CMakeModules/GenerateSettingKeys.cmake
-@@ -276,6 +276,11 @@ if (ANDROID)
-         "performance_overlay_position"
-         "enable_secondary_display"
-         "combo_button_buttons"
+@@ -317,6 +317,11 @@ if (ANDROID)
+         "hotkey_quickload"
+         "hotkey_enable"
+         "hotkey_combo_button"
 +        # ff-bgm1x: PC 판은 레지스트리에 저장하므로 Android 에만 둔다
 +        "ff_bgm1x_bgm_1x"
 +        "ff_bgm1x_ff_cutscenes"

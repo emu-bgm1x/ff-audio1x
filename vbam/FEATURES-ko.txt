@@ -1,4 +1,4 @@
-VisualBoyAdvance-M 2.2.3 수정판 (ff-bgm1x) 2026.11.20 - 배속 중에도 BGM 1배속 유지
+VisualBoyAdvance-M 2.2.3 수정판 (ff-audio1x, 예전 이름 ff-bgm1x) 2026.11.20 - 배속 중에도 BGM 1배속 유지
 
 [실행]
   visualboyadvance-m.exe 를 실행하고 File -> Open 으로 ROM 을 엽니다. (ROM 은 포함되어 있지 않습니다)

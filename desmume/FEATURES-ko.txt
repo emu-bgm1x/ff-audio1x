@@ -1,4 +1,4 @@
-DeSmuME 0.9.13 수정판 (ff-bgm1x) 2026.11.20 - 배속 중에도 BGM 1배속 유지
+DeSmuME 0.9.13 수정판 (ff-audio1x, 예전 이름 ff-bgm1x) 2026.12.02 - 배속 중에도 BGM 1배속 유지
 
 [실행]
   DeSmuME_0.9.13_x64.exe 를 실행하고 File -> Open ROM 으로 ROM 을 엽니다. (ROM 은 포함되어 있지 않습니다)
@@ -91,7 +91,7 @@ DeSmuME 0.9.13 수정판 (ff-bgm1x) 2026.11.20 - 배속 중에도 BGM 1배속 �
   이 프로그램은 DeSmuME 0.9.13 (GNU General Public License v2 또는 그 이후 버전) 을 수정한 것이며,
   같은 라이선스로 배포합니다.
   - licenses\DeSmuME-GPL-2.0.txt              : DeSmuME 라이선스
-  - source\desmume-0.9.13-ff-bgm1x.tar.gz     : 이 프로그램의 소스 (수정한 DeSmuME 전체)
+  - source\desmume-0.9.13-ff-audio1x.tar.gz   : 이 프로그램의 소스 (수정한 DeSmuME 전체)
   - source\DeSmuME-0.9.13-changes.diff        : DeSmuME 0.9.13 (커밋 08b6fad) 대비 수정 내용
   빌드 방법은 공식 DeSmuME 의 Windows 빌드와 같습니다 (Visual Studio, DeSmuME.vcxproj, Release x64).
   공식 배포판처럼 PUBLIC_RELEASE 를 정의합니다 (예: 명령 프롬프트에서 set CL=/DPUBLIC_RELEASE 뒤 전체 다시 빌드).

@@ -1,5 +1,5 @@
 diff --git a/src/core/file_sys/romfs_reader.cpp b/src/core/file_sys/romfs_reader.cpp
-index 6b1387b..742eaa0 100644
+index 40297f9..f38abfd 100644
 --- a/src/core/file_sys/romfs_reader.cpp
 +++ b/src/core/file_sys/romfs_reader.cpp
 @@ -6,6 +6,7 @@

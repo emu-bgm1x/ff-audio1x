@@ -1,4 +1,4 @@
-# DeSmuME (NDS, Windows) 이식 안내서 — ff-bgm1x
+# DeSmuME (NDS, Windows) 이식 안내서 — ff-audio1x
 
 기준: DeSmuME 공식 저장소(https://github.com/TASEmulators/desmume) **0.9.13 정식판** (태그 `release_0_9_13`, 커밋 `08b6fad`, 2022-05).
 공식 배포본(`desmume-0.9.13-win64.zip`)과 같은 소스다. 기능 설명과 메뉴는 `FEATURES-ko.txt` 를 보세요.

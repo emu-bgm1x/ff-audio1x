@@ -1,5 +1,5 @@
 diff --git a/src/citra_qt/CMakeLists.txt b/src/citra_qt/CMakeLists.txt
-index 91d8e13..1431924 100644
+index 8723f05..5cbee12 100644
 --- a/src/citra_qt/CMakeLists.txt
 +++ b/src/citra_qt/CMakeLists.txt
 @@ -29,6 +29,8 @@ add_library(citra_qt STATIC EXCLUDE_FROM_ALL

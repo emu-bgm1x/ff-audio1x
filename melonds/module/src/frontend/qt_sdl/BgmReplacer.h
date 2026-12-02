@@ -118,6 +118,7 @@ private:
     void onCartRead(melonDS::u32 addr);
     void resetTracking();
     void indexCart();
+    bool cartChanged(melonDS::NDS* nds);
     // seqOffset: 사운드 명령으로 받은 시퀀스 시작 위치 (모르면 kNoOffset). 효과음 묶음(SSAR) 안의 소리를 알아볼 때 쓴다.
     // oneShotHold: 효과음 묶음 소리처럼 길이 0 인 음을 파형 끝까지 울려야 하는지
     static constexpr melonDS::u32 kNoOffset = 0xFFFFFFFF;
@@ -155,6 +156,12 @@ private:
     melonDS::u32 lastFrame = 0;
     melonDS::u32 cartChecksum = 0;
     bool cartIndexed = false;
+    melonDS::u32 cartRomLen = 0, cartFatCrc = 0;
+    // 롬 교체 감지: 같은 창에서 다른 롬을 열면 콘솔 객체와 프레임 번호가 그대로라 카트·롬·머리를 비교한다
+    const void* lastCart = nullptr;
+    const melonDS::u8* lastRom = nullptr;
+    melonDS::u32 lastRomLen = 0;
+    std::array<melonDS::u8, 0x200> lastHeader{};
     bool oldCmdLayout = false;  // 초기 SDK 의 사운드 명령 번호를 쓰는 게임 (onSoundFifo)
     std::array<Player, 16> players{};
     std::unordered_map<melonDS::u32, SeqInfo> seqIndex;  // CRC32(SSEQ 파일) -> 정보

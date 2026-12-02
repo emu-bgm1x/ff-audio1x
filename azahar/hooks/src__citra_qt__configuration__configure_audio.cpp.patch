@@ -1,10 +1,10 @@
 diff --git a/src/citra_qt/configuration/configure_audio.cpp b/src/citra_qt/configuration/configure_audio.cpp
-index d67f84a..4b86046 100644
+index 798492d..04d0e7d 100644
 --- a/src/citra_qt/configuration/configure_audio.cpp
 +++ b/src/citra_qt/configuration/configure_audio.cpp
 @@ -2,8 +2,14 @@
- // Licensed under GPLv2 or any later version
- // Refer to the license.txt file included.
+ // Licensed under GPLv3 or any later version
+ // Refer to the LICENSE.txt file included.
  
 +#include <algorithm>
  #include <memory>
@@ -17,8 +17,8 @@ index d67f84a..4b86046 100644
  #include "audio_core/input_details.h"
  #include "audio_core/sink.h"
  #include "audio_core/sink_details.h"
-@@ -42,6 +48,39 @@ ConfigureAudio::ConfigureAudio(bool is_powered_on, QWidget* parent)
-     ui->volume_label->setVisible(Settings::IsConfiguringGlobal());
+@@ -45,6 +51,39 @@ ConfigureAudio::ConfigureAudio(bool is_powered_on, QWidget* parent)
+ #endif
      ui->volume_combo_box->setVisible(!Settings::IsConfiguringGlobal());
  
 +    // ff-bgm1x: 볼륨 슬라이더 아래 한 줄 (1배속으로 내는 효과음의 볼륨, 설정은 ff-bgm1x 레지스트리에 저장)
@@ -57,7 +57,7 @@ index d67f84a..4b86046 100644
      SetupPerGameUI();
      SetConfiguration();
  
-@@ -181,6 +220,12 @@ void ConfigureAudio::ApplyConfiguration() {
+@@ -185,6 +224,12 @@ void ConfigureAudio::ApplyConfiguration() {
                                               ui->simulate_headphones_plugged,
                                               simulate_headphones_plugged);
  

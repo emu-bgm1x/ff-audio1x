@@ -1,5 +1,5 @@
 diff --git a/src/android/app/src/main/res/menu/menu_in_game.xml b/src/android/app/src/main/res/menu/menu_in_game.xml
-index f7e9017..220f669 100644
+index 52cb467..b0218e7 100644
 --- a/src/android/app/src/main/res/menu/menu_in_game.xml
 +++ b/src/android/app/src/main/res/menu/menu_in_game.xml
 @@ -52,6 +52,12 @@

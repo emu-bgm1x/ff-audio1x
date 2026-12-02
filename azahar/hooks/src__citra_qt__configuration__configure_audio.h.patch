@@ -1,5 +1,5 @@
 diff --git a/src/citra_qt/configuration/configure_audio.h b/src/citra_qt/configuration/configure_audio.h
-index 11fa7e2..e120d9f 100644
+index 1b0b658..9d5f6c2 100644
 --- a/src/citra_qt/configuration/configure_audio.h
 +++ b/src/citra_qt/configuration/configure_audio.h
 @@ -7,6 +7,9 @@

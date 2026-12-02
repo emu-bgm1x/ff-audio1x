@@ -1,8 +1,8 @@
 diff --git a/src/audio_core/CMakeLists.txt b/src/audio_core/CMakeLists.txt
-index f6f8bf9..972a17a 100644
+index f5cf72c..f2e9362 100644
 --- a/src/audio_core/CMakeLists.txt
 +++ b/src/audio_core/CMakeLists.txt
-@@ -18,6 +18,12 @@ add_library(audio_core STATIC EXCLUDE_FROM_ALL
+@@ -22,6 +22,12 @@ add_library(audio_core STATIC EXCLUDE_FROM_ALL
      hle/shared_memory.h
      hle/source.cpp
      hle/source.h

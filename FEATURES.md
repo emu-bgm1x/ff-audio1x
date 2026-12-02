@@ -1,4 +1,4 @@
-# ff-bgm1x 기능 정리
+# ff-audio1x 기능 정리 (2026.12 전 이름 ff-bgm1x)
 
 *English below.*
 
@@ -44,7 +44,7 @@
 - melonDS 판과 같은 재생기(같은 코드)를 DeSmuME 의 IPC FIFO 쓰기, 사운드 출력, 메인 루프에 연결했다.
 - 공식 DeSmuME 의 배속은 배율 없이 최대 속도라서, 배속 배율 메뉴(2x~8x, 무제한)를 더했다.
 
-**Azahar 2126.2**
+**Azahar 2127.1**
 - BGM: 게임 데이터의 스트림 파일(BCSTM, AAC)을 색인해 두고, DSP 음성이 받는 버퍼로 어느 곡인지 알아내 직접 해독해 1배속으로 낸다.
 - 효과음: 배속 중에 DSP 음성이 새 소리를 시작하면 그 음성의 실제 출력(볼륨 포함)을 녹음해 1배속으로 다시 낸다. 느린 속도(100% 미만)에서는 음성이 받은 소리 데이터를 미리 풀어 1배속으로 낸다. 속도가 정확히 100% 이면 원본 그대로.
 - 소리 분류 창: 스트림 곡(파일 이름)과, 사운드 아카이브(.bcsar) 파형 묶음 안의 파형(효과음 등)이 항목이 된다. 파형은 DSP 음성이 받은 첫 버퍼를 아카이브의 파형(계수와 첫 32바이트)과 맞춰 알아본다.
@@ -81,7 +81,7 @@
 
 | 도구 | 설명 |
 |---|---|
-| 설정·세이브 옮기기 (`ff-bgm1x-settings-mover.exe`, Windows) | 공식판 mGBA·VBA-M·melonDS·DeSmuME·Azahar 의 설정 파일과 세이브·상태 저장을 ff-bgm1x 수정판 쪽으로 복사. 덮어쓰는 파일은 먼저 `ff-bgm1x-backup-<날짜시각>` 폴더에 백업. 자세한 내용은 [tools/settings-mover](tools/settings-mover/README.md) |
+| 설정·세이브 옮기기 (`ff-audio1x-settings-mover.exe`, Windows) | 공식판 mGBA·VBA-M·melonDS·DeSmuME·Azahar 의 설정 파일과 세이브·상태 저장을 ff-bgm1x 수정판 쪽으로 복사. 덮어쓰는 파일은 먼저 `ff-bgm1x-backup-<날짜시각>` 폴더에 백업. 자세한 내용은 [tools/settings-mover](tools/settings-mover/README.md) |
 
 ## 새 버전에 대한 생각
 
@@ -94,7 +94,7 @@
 
 ---
 
-# ff-bgm1x features (English)
+# ff-audio1x features (English; named ff-bgm1x before December 2026)
 
 ## Goal
 
@@ -138,7 +138,7 @@ music and sound effects play at 1x speed and original pitch.
 - The same player as the melonDS version (same code), hooked into DeSmuME's IPC FIFO write, sound output and main loop.
 - Official DeSmuME fast-forwards at maximum speed with no multiplier, so a fast-forward speed menu (2x-8x, unlimited) was added.
 
-**Azahar 2126.2**
+**Azahar 2127.1**
 - BGM: indexes the stream files (BCSTM, AAC) in the game data, recognizes which song a DSP voice is playing from its buffers, and decodes it itself at 1x.
 - Sound effects: while fast-forwarding, when a DSP voice starts a new sound, its actual output (with volume) is recorded and replayed at 1x. At slow speeds (below 100%), the sound data the voice receives is decoded ahead and played at 1x. At exactly 100%, the original is used.
 - Sound classification window: stream songs (file name) and waves inside the sound archive (.bcsar) wave archives (sound effects etc.) are listed. A wave is recognized by matching the first buffer a DSP voice receives with the archive (coefficients and first 32 bytes).
@@ -175,7 +175,7 @@ in the in-game pause menu; a game's layout is hidden from the layout list and as
 
 | Tool | Description |
 |---|---|
-| Settings mover (`ff-bgm1x-settings-mover.exe`, Windows) | Copies the settings file and saves/savestates of the official mGBA, VBA-M, melonDS, DeSmuME and Azahar to the ff-bgm1x builds. Files that would be overwritten are backed up first to `ff-bgm1x-backup-<timestamp>`. Details: [tools/settings-mover](tools/settings-mover/README.md) |
+| Settings mover (`ff-audio1x-settings-mover.exe`, Windows) | Copies the settings file and saves/savestates of the official mGBA, VBA-M, melonDS, DeSmuME and Azahar to the ff-bgm1x builds. Files that would be overwritten are backed up first to `ff-bgm1x-backup-<timestamp>`. Details: [tools/settings-mover](tools/settings-mover/README.md) |
 
 ## About new versions
 

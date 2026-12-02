@@ -1,4 +1,4 @@
-# Lemuroid (Android, GBA·GB/GBC) 이식 안내서 — ff-bgm1x
+# Lemuroid (Android, GBA·GB/GBC) 이식 안내서 — ff-audio1x
 
 GBA·GB/GBC 를 안드로이드에서 돌리는 판입니다. 네 저장소가 한 앱이 됩니다.
 
